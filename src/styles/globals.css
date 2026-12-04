@@ -7,6 +7,8 @@
 @import "./fonts.css";
 @import "./tokens/baseline.css";
 @import "./tokens/enterprise-light.css";
+/* Sera-only, logged in docs/design-system-deviations.md */
+@import "./sera-categories.css";
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -40,6 +42,18 @@
   --shadow-sm: var(--prizm-shadow-sm);
   --shadow-md: var(--prizm-shadow-md);
   --shadow-lg: var(--prizm-shadow-lg);
+
+  /* Sera-only category colours (SD-01). bg-pressure-*, border-pressure-*-edge. */
+  --color-pressure-stakeholder: var(--sera-pressure-stakeholder-bg);
+  --color-pressure-stakeholder-edge: var(--sera-pressure-stakeholder-edge);
+  --color-pressure-uncertain: var(--sera-pressure-uncertain-bg);
+  --color-pressure-uncertain-edge: var(--sera-pressure-uncertain-edge);
+  --color-pressure-resources: var(--sera-pressure-resources-bg);
+  --color-pressure-resources-edge: var(--sera-pressure-resources-edge);
+  --color-pressure-priorities: var(--sera-pressure-priorities-bg);
+  --color-pressure-priorities-edge: var(--sera-pressure-priorities-edge);
+  --color-pressure-time: var(--sera-pressure-time-bg);
+  --color-pressure-time-edge: var(--sera-pressure-time-edge);
 }
 
 @layer base {
