@@ -19,7 +19,7 @@ Based on: New screen, same patterns (status chips, outcome-labelled choices, pac
 - **Empty**: Choices for who rules; no conditions; branch table lists events with no branches
 - **Partial**: Some branches confirmed
 - **Proposed**: Conditions, start levels and branches proposed from events and objectives
-- **Confirmed**: "Looks right" per branch; who rules confirmed
+- **Confirmed**: Accept per branch; who rules confirmed
 - **Error**: Condition moved by nothing in play; branch tied to an event with a Stage 6 conflict
 
 ### Sera proposes

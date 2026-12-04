@@ -1,6 +1,6 @@
-# Sera · build spec v0.1
+# Sera · build spec v0.2
 
-Working draft, 3 December 2026. Source: the Build page on the canvas "Wargame design tool — stage × inspo map" (screens, notes per screen, flow board).
+Working draft, 3 December 2026; v0.2 on 4 December 2026 after a screen-by-screen review (changes listed in `docs/sera-changes-2026-12-04.md`). Source: the Build page on the canvas "Wargame design tool — stage × inspo map" (screens, notes per screen, flow board).
 
 **Settled for this build**
 
@@ -9,33 +9,55 @@ Working draft, 3 December 2026. Source: the Build page on the canvas "Wargame de
 - AI: canned proposals behind one typed interface (`SeraAI`). A model-backed version can replace it later without screen changes.
 - Scope: the design tool from a blank game through handover. Play-time screens (rationale cards) and the debrief are out. Stage 6 keeps the "how players explain decisions" setting so the pack can describe it.
 - Seed: Trial 1 run 2, Gulf crisis 2–6 August 1990, 16 participants, 2 facilitators, three linked rounds, full day (390 min).
-- Copy: plain-language labels, no topic codes, and no pronouns anywhere in the UI (labels, buttons, prompts, help text). Wording taken from the Trial 1 doc is reworded where it uses pronouns: the help bar reads "Show examples · Recommend one · Rephrase".
+- Copy: plain-language labels, no topic codes, and no pronouns anywhere in the UI (labels, buttons, prompts, help text). Wording taken from the Trial 1 doc is reworded where it uses pronouns: the help bar reads "Show examples · Recommend one · Rephrase". Professional tone; no ellipses in headings or column headers; no explanatory copy where a label or a Fix button does the job.
+- Two ways of working: **Guided** (one question per screen, help on request; the main Build columns) and **Direct** (each stage on one editable page; drawn for Stages 1–2). Picked on the Start screen, switchable from the header.
 
 ## 1. Screens
 
 | Route | Screen | From the canvas | Notes |
 |---|---|---|---|
 | `/games` | Games list | not drawn | New game, resume, duplicate |
-| `/g/:id/frame` | Stages 1–2 · Training need and objectives | Build-01-Frame (Frame E) | Two steps on one route: `?step=need` and `?step=objectives` |
+| `/new` | Start · how to begin | Build-00-Start | Route picker: Guided, Direct, From a document, From a past game. Sets `game.mode` and `game.source`; mode can be switched from the header (Guided · Direct). The main Build columns are the Guided route; Direct and From a document are drawn for Stages 1–2 as alternatives |
+| `/g/:id/frame` | Stages 1–2 · Training need and objectives (Guided) | Build-01-Frame (Frame E) | Two steps on one route: `?step=need` and `?step=objectives`. Objective cards: Proposed style, Accept toggle, Remove |
+| `/g/:id/frame?mode=direct` | Stages 1–2 · Direct | Build-01-Alt-Direct | Need plus an objectives table edited in place; "Draft from the need" on request; checks panel; Jump to a stage |
+| `/g/:id/frame/import` | Stages 1–2 · From a document | Build-01-Alt-Import | Document on the left, extracted need and objectives on the right, each citing its paragraph; gaps flagged with Fix ↗; material for later stages kept |
 | `/g/:id/setup` | Stage 3 · Participants and session | Build-03-Setup | Rail opens on the Game pack tab |
 | `/g/:id/scenario/scene` | Stage 4 · Setting and actors | Build-04a-Scene | Write · Draw · Both |
-| `/g/:id/scenario/decisions` | Stage 4 · Decisions | Build-04b-Decisions (B + D) | One decision per round |
-| `/g/:id/scenario/events` | Stage 4 · Events and pressures | Build-04c-Builder | Catalogue plus rounds row |
-| `/g/:id/roles` | Stage 5 · Roles | Build-05-Roles | Arrange · Write |
-| `/g/:id/play` | Stage 6 · How play works | Build-06-Play (redrawn) | Matrix · List |
-| `/g/:id/consequences` | Stage 7 · Consequences | Build-07-Consequences (new) | |
-| `/g/:id/review` | Stage 8 · Review and handover | Build-08a-Review (new) | Export and share |
-| `/g/:id/review/rehearse/:round` | Stage 8 · Rehearse one round | Build-08b-Rehearse (new) | Five steps |
+| `/g/:id/scenario/decisions` | Stage 4 · Decisions | Build-04b-Decisions (one round at a time) | One decision per round; "what the groups know" from the scene; four rule-based wording checks, never blocking; examples on request |
+| `/g/:id/scenario/events` | Stage 4 · Events and pressures | Build-04c-Builder | Catalogue plus rounds row (three round cards, full width). Proposed events: Proposed style with Accept toggle and a round select |
+| `/g/:id/roles` | Stage 5 · Roles | Build-05-Roles | Arrange · Write. "Not sorted yet" tray on top; read-only link diagram plus a Links list with selects; relationship grid with selects |
+| `/g/:id/play` | Stage 6 · How play works | Build-06-Play (redrawn) | Matrix · List. Details table (`#details`) directly under the matrix; issue bar (`#issues`) and Not placed tray (`#tray`) are link targets |
+| `/g/:id/consequences` | Stage 7 · Consequences | Build-07-Consequences (new) | Rulings as three sibling rows (Who rules · Method · Uncertainty); conditions with a Start level per condition; branch table with Accept toggle, Edit, Fix ↗ |
+| `/g/:id/review` | Stage 8 · Review and handover | Build-08a-Review (new) | Game pack as a table; Objectives through the game (debrief questions Proposed with Accept and Edit); Open in the design and Before the session in the side panel. Export and share |
+| `/g/:id/review/rehearse/:round` | Stage 8 · Rehearse one round | Build-08b-Rehearse (rebuilt) | Dry run with real pack previews. Phases follow the round rhythm: Update 10 · Assess 25 · Submit 10 · Integrate 15 · Fixes. Side panel: Facilitator guide (01), State tracker (06), Found so far |
 
 ## 2. Shared components
 
-- **AppShell**: `Header` (game name, save state, Open items count, Game pack button), `Stepper` (8 stages: done, current, upcoming, needs review), `Rail` (tabs: Design record, Game pack; can collapse to a tab on wide-canvas screens), `FooterNav` (Back, Continue, reason when blocked).
-- **Status**: `StatusChip` (Not yet set, Proposed, Confirmed, Unresolved, Needs a choice), `ChangedUpstreamBanner`, `ReviewTable` (accept, edit or reject each changed field).
-- **Input**: `HelpBar` (Show examples · Recommend one · Rephrase), `TypeAhead`, `ExampleCards` (Use this, Adapt this), `OutcomeChoice` (option cards labelled by outcome), `NumberStepper`, `ChipSelect` (single and multi, with a cap), `SegmentedControl`, `ModeToggle`.
-- **Scenario**: `MapCanvas` with `Symbol` (APP-6 frames, echelon, dashed when reported), `MentionText` (names linked to entities), `ItemInspector`, `ComponentCatalogue`, `RoundsRow`.
-- **Roles**: `ArrangementPicker` (diagrams), `SortBins` (drag and menu, "Not sorted yet" on top), `LinkDiagram` (clickable link labels), `RelationshipGrid`.
-- **Play**: `SyncMatrix` (`MatrixGrid`, `EventCard`, `UnplacedTray`, `EventInspector`, `IssueBar`, `RoundHeader` with −/+ and load), `DetailsStrip`, `ListView`.
-- **Consequences and review**: `ConditionRow`, `BranchTable`, `ProcedureSteps`, `PackCard`, `TraceTable`, `Checklist`, `RehearsalStepper`, `FixCard`.
+- **AppShell**: `Header` (game name, save state, `ModeSwitch` Guided · Direct, Open items count, Game pack button), `Stepper` (8 stages: done, current, upcoming, needs review), `Rail` (tabs: Design record, Game pack; can collapse to a tab on wide-canvas screens), `FooterNav` (bottom right, aligned to the content's right edge: `TaskChip`s · Back · Continue).
+- **Start**: `RouteCard` (Guided, Direct, From a document, From a past game), `PastGamesList` (Duplicate).
+- **Status**: `StatusChip` (Not yet set, Proposed, Confirmed, Unresolved, Needs a choice), `AcceptToggle` (neutral; selected shows "✓ Accepted"), `TaskChip` (orange dashed for undone work such as "2 not placed", red for errors; links to the anchor where the work is), `CheckList` (plain ticks and rings, system-reported), `IssueNote` (dashed box with a short label and a Fix ↗), `FixLink` ("Fix ↗", the one label for any action that fixes a problem, whether it opens another screen or an edit box in place; amber to check, red to unblock; replaces the changed-upstream banner), `ReviewTable` (accept, edit or reject each changed field).
+- **Input**: `HelpBar` (Show examples · Recommend one · Rephrase), `TypeAhead`, `ExampleCards` (Use this, Adapt this), `OutcomeChoice` (option cards labelled by outcome), `NumberStepper`, `ChipSelect` (single and multi, with a cap), `SegmentedControl`, `ModeToggle`, `InlineTable` (Direct mode: cells edited in place), `DocumentExtract` (source pane with highlights, extracted cards citing paragraphs).
+- **Scenario**: `MapCanvas` with `Symbol` (APP-6 frames, echelon, dashed when reported), `MentionText` (names linked to entities), `ItemInspector`, `ComponentCatalogue`, `RoundsRow`, `RoundFocus` (Decisions: rounds rail, "what the groups know" card, one question, live `CheckList`, Objectives covered).
+- **Roles**: `ArrangementPicker` (diagrams), `SortBins` (drag and menu, "Not sorted yet" on top), `LinkDiagram` (read-only; a link highlights when its row in `LinksList` is hovered), `LinksList` (From → To with a full-size select), `RelationshipGrid` (selects).
+- **Play**: `SyncMatrix` (`MatrixGrid`, `EventCard`, `UnplacedTray`, `EventInspector`, `IssueBar`, `RoundHeader` with −/+ and load), `DetailsTable` (Category · Set to (one tag per value) · Source · Status · Accept/Edit; edit is one value per line), `ListView`.
+- **Consequences and review**: `RulingRows` (Who rules · Method · Uncertainty; Method locks to "Rules only" when rules decide), `ConditionRow` (Start select, In play R1–R3, Changed by), `BranchTable` (Round number column · Event · Players' choice · Result in the next update · Condition · Status · actions), `ProcedureSteps`, `PackTable`, `TraceTable`, `Checklist`.
+- **Rehearse**: `PhaseRail`, `PackPreview` (with View as tabs: Facilitator and each group), `RulingChoice`, `FacilitatorGuidePanel`, `StateTrackerPanel`, `FindingsList`, `FixesTable`.
+
+### UI conventions (agreed in review)
+
+- **Pill with a border** = something to click: options, toggles, tabs. A ✓ inside a pill means selected (as in Setup's services).
+- **Plain label with a tick or empty ring** = state the system reports, such as Objectives covered on Decisions. Never clickable, never pill-shaped.
+- **Tinted badge** = item status (Proposed, Confirmed), only on content Sera or an earlier stage filled in for review, always with Accept and Edit beside it. No badge on a choice the instructor makes directly on the screen (option cards, toggles): the selection is the state.
+- **Accept** is styled like Edit (neutral, never highlighted), so generated content is not accepted by default. It is a toggle: selected shows "✓ Accepted" in the accent colour, so accepted and unaccepted rows read at a glance; selecting it again returns the item to Proposed. No "Accept all".
+- **Outline buttons** (Back, Accept, Edit and other secondary actions) use a darker 1px line than PRIZM's outline variant, which uses `--color-border` (about 1.1:1 against the page background). The line is `color-mix(in srgb, var(--color-fg-subtle) 70%, var(--color-border-strong))`, about 3:1, to meet WCAG 2.1 non-text contrast (1.4.11). Raise with the PRIZM team as a token change.
+- **Proposed by Sera** (or a default not yet reviewed): an item card (objective, event, rule) has an orange fill and a dashed orange outline until accepted; accepted cards are plain white with a solid border; fixed items are grey. In tables, a Proposed badge in the status column does the same job. Pressure colour on event cards is a 4px left edge, keyed by the pressure legend on the same screen; no unexplained colour squares.
+- **No stage label above the heading**: the stepper and the Stage 4 sub-step chips already carry it. Each screen opens with its question.
+- **Footer**: status · Back · Continue, bottom right, aligned to the content's right edge (not the nav bar). Footer text only for a blocker or a count (for example "3 not sorted", "Over session time"), never a "Next: …" description.
+- **Problems solved elsewhere** show a "Fix ↗" button (amber to check, red to unblock), with no explanatory copy and no "Continue anyway". The same label is used on every screen, including fixes that open an edit box in place.
+- **Undone tasks** (unsorted cards, unplaced events, unfinished rounds) use one style: orange fill with a dashed orange outline, both on the task area and on the footer chip that links to it, so the two read as the same thing.
+- **Read-only context** (who moves a condition, what the groups know) is plain muted text, never a pill or button.
+- **Tables over tiles** when items share the same attributes (game pack, details, fixes); numbers in a column header are not repeated in cells ("Round" header, "2" in the cell).
+- **Generated vs looked up**: only text Sera writes carries Proposed; values pulled from earlier stages are plain text with their source named.
 
 ## 3. Data model
 
@@ -61,6 +83,8 @@ type Audience = 'all' | 'facilitators' | string;   // string = group id
 interface Game {
   id: string; version: number; updatedAt: string;
   name: Field<string>;
+  mode: 'guided' | 'direct';                  // header switch; set on Start
+  source: { kind: 'blank' } | { kind: 'document'; fileName: string } | { kind: 'duplicate'; gameId: string };
   progress: { current: StageId; visited: StageId[] };
   frame: Frame; setup: Setup; scenario: Scenario; roles: Roles;
   play: Play; consequences: Consequences; review: Review;
@@ -108,8 +132,9 @@ interface Roles {
 // Stage 6
 interface Play {
   blocks: { id: string; kind: 'brief' | 'round' | 'break' | 'synthesis' | 'debrief'; label: string; minutes: Field<number> }[];
-  details: { formats: Field<string[]>; submission: Field<string[]>; order: Field<string>; end: Field<string>;
-             explain: Field<'fields' | 'rationale-cards'>; rhythm: Field<number[]> };
+  // every category can hold several values; shown as one tag per value
+  details: { formats: Field<string[]>; submission: Field<string[]>; order: Field<string[]>; end: Field<string[]>;
+             explain: Field<string[]>; rhythm: Field<{ phase: string; minutes: number }[]> };
 }
 // Stage 7
 interface Consequences {
@@ -122,12 +147,19 @@ interface Consequences {
 // Stage 8
 interface Review {
   beforeSession: { id: string; text: string; done: boolean; stage?: StageId }[];
-  rehearsal?: { roundId: string; ruling?: string; fixes: { id: string; text: string; items: string[]; decision?: 'accepted' | 'skipped' }[] };
+  trace: (Tracked & { objectiveId: string; question: string; linkedEventIds: string[] })[];   // debrief questions; empty links = "Not linked to an event"
+  rehearsal?: {
+    roundId: string;
+    phase: 'update' | 'assess' | 'submit' | 'integrate' | 'fixes';
+    ruling?: 'proposal' | 'accept' | 'room';
+    findings: { id: string; text: string; phase: string; severity: 'warning' | 'error'; fixRoute?: string }[];
+    fixes: { id: string; text: string; detail: string; items: string[]; accepted: boolean }[];   // none accepted by default
+  };
 }
 interface PackItem {
   number: '01' | '02' | '03' | '04' | '05' | '06' | '07' | '08'; title: string; audience: string;
   builtFrom: string[];   // field paths
-  status: 'ready' | 'thin' | 'needs-decision'; thin?: string; fixRoute?: string;
+  status: 'ready' | 'thin' | 'needs-decision'; thin?: string; fixRoute?: string;   // thin = short label from a rule
 }
 ```
 
@@ -135,12 +167,12 @@ Pack items follow the Trial 1 numbering: 01 Facilitator guide · 02 Briefing dec
 
 ## 4. Status, navigation and ripple
 
-- **Statuses**: Not yet set → Proposed (AI, default or example taken unedited) → Confirmed (instructor action: "Looks right", an edit, Accept all, or Continue). Unresolved is a deliberate "decide later" and lands on the before-session list. Needs a choice is a validation state, not stored.
-- **Continue confirms what is on screen** (settled 4 December 2026, `docs/decisions/0003-continue-confirms.md`). Continue is an instructor action: every Proposed answer on the page being left becomes Confirmed (source and reason kept; changed-upstream cleared). The footer states the count before the click ("Continue confirms 3 proposed answers on this screen."); one undo reverts it; each use is logged for research. Not confirmed by Continue: Unresolved items, removed objectives, events not placed in a round. These, plus matrix conflicts and warnings, are the open items in the header count and in Review. Proposed answers on stages not yet continued through also count as open.
-- Continue is blocked only by errors: empty training need, rounds over the session time.
+- **Statuses**: Not yet set → Proposed (AI, default or example taken unedited) → Confirmed (instructor action). Unresolved is a deliberate "decide later" and lands on the before-session list. Needs a choice is a validation state, not stored.
+- **Continue confirms the screen's answers, never generated items** (settled 4 December 2026, `docs/decisions/0004-continue-confirms-answers.md`, replacing 0003). Continue is an instructor action: each Proposed answer to the screen's own questions (a `Field` such as the training need, session time or facilitators) becomes Confirmed, with source and reason kept and changed-upstream cleared. The footer states the count before the click; one undo reverts it; each use is logged for research. Items Sera generates as cards or rows (objectives, events, branches, conditions, debrief questions, fixes) are never confirmed by Continue: each needs Accept. This keeps "nothing generated is accepted by default".
+- **Continue** is allowed with Proposed or Unresolved items; they become open items in the header count and in Review. Continue is blocked only by errors: empty training need, rounds over the session time.
 - **Stepper** jumps to any visited stage. Upcoming stages are not links. A stage with a changed-upstream field shows "!".
 - **Autosave** on every change; a version is stored when a stage is first completed; undo covers the last change.
-- **Ripple**: after each change, `ripple(prev, next)` returns affected downstream fields. Confirmed fields among them go back to Proposed with `changedUpstream` set. The affected stage shows a banner and a `ReviewTable` (accept, edit or reject each field). Fields the instructor never touched are recalculated silently.
+- **Ripple**: after each change, `ripple(prev, next)` returns affected downstream fields. Confirmed fields among them go back to Proposed with `changedUpstream` set. The affected stage shows a "Fix ↗" button back to the source, with no explanatory copy, and a `ReviewTable` (accept, edit or reject each field). Fields the instructor never touched are recalculated silently.
 
 | Change | Affects | Behaviour |
 |---|---|---|
@@ -160,6 +192,7 @@ Pack items follow the Trial 1 numbering: 01 Facilitator guide · 02 Briefing dec
 | Call | Input | Output | Used on |
 |---|---|---|---|
 | `matchNeed` | typed text, starting areas | up to 3 `{id, title, summary}` | Stage 1 type-ahead |
+| `extractFromDocument` | uploaded file text | need, objectives and later-stage material, each with a paragraph reference; gaps listed | Stages 1–2 · From a document |
 | `examples` | question id, game | example cards | every help bar |
 | `recommend` | question id, game | `{optionId, reason}` | "Recommend one" |
 | `rephrase` | text, question id | text | "Rephrase" |
@@ -168,17 +201,23 @@ Pack items follow the Trial 1 numbering: 01 Facilitator guide · 02 Briefing dec
 | `proposeOutline` | session minutes, rounds | blocks with minutes | Stage 3 preview, Stage 6 |
 | `lookupFacts` | event, window | facts with citations (no citation, no fact) | Stage 4 scene |
 | `extractEntities` | narrative | entities and mention spans | Stage 4 scene |
-| `suggestDecisions` | partial text, objectives | decisions with objective ids | Stage 4 decisions |
+| `decisionContext` | round id, scenario, earlier rounds | "what the groups know" lines for the round | Stage 4 decisions |
+| `decisionExamples` | round id, objectives, scenario | two decisions with objective ids, on request | Stage 4 decisions |
 | `proposeEvents` | pressures, decisions, entities | events with round, reason, provenance | Stage 4 builder |
 | `proposeRoles` | count, profile, perspectives, decisions | arrangement, placements, links, reason | Stage 5 |
 | `proposeDetails` | game | the six details with source stage | Stage 6 |
 | `proposeConsequences` | events, objectives, groups | conditions, branches, procedure | Stage 7 |
-| `reviewPack` | game | per item: status, thin spot, fix route | Stage 8 |
-| `debriefQuestions` | objectives, placed events | one question per objective tied to a round or event | Stage 8 |
-| `rehearse` | game, round id | update, sample submissions, unexpected action | Rehearse |
+| `debriefQuestions` | objectives, placed events | one question per objective tied to a round or event (Proposed) | Stage 8 |
+| `rehearse` | game, round id | sample submissions per group (decision form fields), one unexpected action with the rule it tests | Rehearse |
 | `proposeFixes` | game, ruling | fixes with the pack items and fields they change | Rehearse |
 
 Not AI: the topic check (`isDecision`), matrix issues, time budget, unsorted cards, groups with no participants, conditions with no movers, and the ripple check. These live in `rules/` and are unit-tested against the seed.
+
+**Decision wording checks** (deterministic, Stage 4, guidance only): starts with "Decide" · has options a group could argue either way · rests on uncertain information · tests an objective. A round counts as done once it has text and an objective.
+
+**Pack checks** (deterministic, Stage 8; was the `reviewPack` AI call): per item, a short label and a fix route. Examples: briefing deck has no scene map or group diagram · N settings still proposed (How play works `#details`) · a prompt or debrief question names no event in its row ("Not linked to an event") · a follow-up in the same round as its trigger (same rule as the matrix conflict, so Review, Consequences and How play works always agree).
+
+**Direct-mode checks** (Stages 1–2): every objective has a title, a behaviour and observable evidence · nothing left proposed · debrief time fits the session.
 
 **Matrix issues** (deterministic, Stage 6): over the session time (error, blocks Continue) · follow-up event in the same round as, or before, its trigger (conflict) · more than two events in a round (warning) · a round with no pressure (warning) · a reported item sent to everyone when it was group-only (warning) · every round turns on a partner message (warning) · moving a fixed historical event (refused with a message) · a chosen pressure with no event, or an event with no round (listed under Not placed yet).
 
@@ -202,10 +241,14 @@ Also provide `seed/empty.ts` so every screen can be checked in its empty state.
 ## 8. Open questions
 
 - Order of Stage 3: kept after objectives, with the need shown read-only. The original setup screen was drawn as the entry point.
-- B and D placed on the decisions question in Stage 4; Stage 1 already uses both patterns.
+- Decisions: one round at a time with live wording checks (chosen in review); the B + D version is kept as an alternative board.
 - Event placement editable in both the builder and the matrix (same field). Builder proposes, matrix finalises.
-- Matrix issue list to agree before build; brief and breaks not editable in v1. **Debrief time is editable (settled 4 December 2026):** the default is 20 min per kept objective, the instructor can set any value, and a value set by hand is never recalculated. Exact default to adjust with users. Seed: 90 min, set by hand ("Debrief · close").
+- Matrix issue list to agree before build; fixed blocks (brief, breaks) not editable in v1. **Debrief time is editable (settled 4 December 2026):** the default is 20 min per kept objective, the instructor can set any value, and a value set by hand is never recalculated. Seed: 90 min, set by hand ("Debrief · close").
 - Map is a schematic. A real basemap for historical settings, and the APP-6 dashed-outline meaning, are still open.
 - Group sizes split evenly by default; instructor-set sizes later.
 - Export formats and who receives a share.
-- Rehearse one fixed round, or any round.
+- Rehearse one fixed round, or any round (a round picker beside the title would cover it).
+- Start: remember the last route per user, or ask every time? Direct mode is drawn for Stages 1–2 only.
+- Duplicating a past game: which stages reset to Proposed, and which are cleared?
+- Decisions: combine the fill-in sentence alternative with the drafts? A model-backed wording check could catch topics that start with "Decide".
+- Outline-button contrast: raise the darker line with the PRIZM team as a token change.

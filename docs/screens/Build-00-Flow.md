@@ -7,7 +7,7 @@ What persists across every screen, how navigation works, and what happens when a
 ### Stage order
 
 Start
-Games list
+Games list, then how to begin
 
 1–2
 Training need, objectives
@@ -48,7 +48,7 @@ Export and share the pack
 
 Sera Coalition Response Decision Game · Draft · Saved Open items 7 Game pack
 ✓Training need ✓Objectives ✓Participants ✓Scenario ✓Roles !How play works 7Consequences 8Review & handover
-Stage content · footer: Back · Continue, with the reason when Continue is held
+Stage content · footer, bottom right: status · Back · Continue
 Design record Game pack
 One rail, two tabs. Collapses to a tab where the stage needs the width.
 
@@ -99,7 +99,7 @@ Answer, or ask for help
 
 Proposed
 From Sera, a default, or an example taken unedited. Orange left edge.
-"Looks right", edit it, or Accept all
+Accept (a neutral toggle that shows ✓ Accepted) or Edit, one item at a time
 
 Confirmed
 Set or checked by the instructor. Only an instructor action confirms.

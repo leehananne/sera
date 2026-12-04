@@ -1,6 +1,6 @@
 # 0003 · Continue confirms what is on screen
 
-Date: 4 December 2026 · Status: decided (to iterate with users)
+Date: 4 December 2026 · Status: superseded by [0004](0004-continue-confirms-answers.md) the same day
 
 ## Context
 The sources disagreed. The flow board's legend said Continue "confirms what is on screen, then moves on". The spec, and the flow board's own "When Continue is held" table, said Continue confirms nothing and Proposed answers carry forward as open items. The Stage 2 screen did a third thing: Continue appeared only after "Confirm kept objectives" confirmed every objective in one click. Annotated comparison was reviewed in the session.

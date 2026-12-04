@@ -11,7 +11,7 @@ const page = (path: string) => {
   return p;
 };
 
-describe("Continue confirms what is on screen", () => {
+describe("Continue confirms the screen's answers, never generated items", () => {
   it("every nav page has a screen definition", () => {
     const g = createGulf1990();
     for (const p of NAV_PAGES) expect(() => proposedOnScreen(g, p)).not.toThrow();
@@ -28,32 +28,38 @@ describe("Continue confirms what is on screen", () => {
 
   it("leaves Unresolved alone", () => {
     const g = createGulf1990();
+    confirmOnContinue(g, page("setup"));
     confirmOnContinue(g, page("consequences"));
+    expect(g.setup.participantCount.status).toBe("unresolved");
     expect(g.consequences.uncertainty.status).toBe("unresolved");
     expect(g.consequences.method.status).toBe("confirmed");
-    expect(g.consequences.branches.every((b) => b.status === "confirmed")).toBe(true);
   });
 
-  it("does not confirm events that are not placed in a round", () => {
+  it("never confirms generated items: each needs Accept", () => {
     const g = createGulf1990();
-    confirmOnContinue(g, page("scenario/events"));
-    const byId = Object.fromEntries(g.scenario.events.map((e) => [e.id, e.status]));
-    expect(byId["evt-evacuation"]).toBe("confirmed");
-    expect(byId["evt-shipping"]).toBe("proposed");
+    for (const p of NAV_PAGES) confirmOnContinue(g, p);
+    expect(g.frame.objectives.find((o) => o.id === "obj-wider")?.status).toBe("proposed");
+    expect(g.scenario.events.find((e) => e.id === "evt-evacuation")?.status).toBe("proposed");
+    expect(g.consequences.branches.every((b) => b.status === "proposed")).toBe(true);
+    expect(g.consequences.conditions.every((c) => c.status === "proposed")).toBe(true);
+    expect(g.review.trace.every((t) => t.status === "proposed")).toBe(true);
+    expect(g.roles.links.find((l) => l.id === "lnk-sub")?.status).toBe("proposed");
   });
 
-  it("does not confirm removed objectives", () => {
+  it("confirms the play details and block minutes on How play works", () => {
     const g = createGulf1990();
-    g.frame.objectives[2].kept = false;
-    confirmOnContinue(g, page("frame?step=objectives"));
-    expect(g.frame.objectives[2].status).toBe("proposed");
+    expect(proposedOnScreen(g, page("play"))).toBe(2);
+    confirmOnContinue(g, page("play"));
+    expect(g.play.details.explain.status).toBe("confirmed");
+    expect(g.play.details.rhythm.status).toBe("confirmed");
   });
 
   it("clears changed-upstream on what it confirms", () => {
     const g = createGulf1990();
-    g.roles.groups[0] = { ...g.roles.groups[0], status: "proposed", changedUpstream: "setup" };
+    g.roles.arrangement = { ...g.roles.arrangement, status: "proposed", changedUpstream: "setup" };
     confirmOnContinue(g, page("roles"));
-    expect(g.roles.groups[0].changedUpstream).toBeUndefined();
+    expect(g.roles.arrangement.status).toBe("confirmed");
+    expect(g.roles.arrangement.changedUpstream).toBeUndefined();
   });
 
   it("logs a research event only when something was confirmed", () => {
@@ -64,13 +70,15 @@ describe("Continue confirms what is on screen", () => {
     expect(g.log[0]).toMatchObject({ kind: "confirm-on-continue", path: "setup", detail: "1" });
   });
 
-  it("walking the whole flow leaves only Unresolved and unplaced items open", () => {
+  it("walking the whole flow leaves every generated item and Unresolved answer open", () => {
     const g = createGulf1990();
     for (const p of NAV_PAGES) confirmOnContinue(g, p);
-    const left = openItems(g).map((i) => `${i.status} ${i.path}`);
-    expect(left.sort()).toEqual(
-      ["proposed scenario.events[evt-shipping]", "unresolved consequences.uncertainty", "unresolved roles.relationships[rel-3]"].sort(),
+    const left = openItems(g);
+    expect(left.filter((i) => i.status === "unresolved").map((i) => i.path).sort()).toEqual(
+      ["consequences.uncertainty", "roles.relationships[rel-3]", "setup.participantCount"].sort(),
     );
+    // Every remaining Proposed item is a list item (a generated card or row), not an answer.
+    expect(left.filter((i) => i.status === "proposed").every((i) => i.path.endsWith("]"))).toBe(true);
   });
 
   it("empty seed: nothing to confirm on any page", () => {

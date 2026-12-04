@@ -10,16 +10,16 @@ Based on: New screen; from run 2 finding 6
 
 ### Exit
 
-- "Apply fixes and return to review"
+- "Apply N fixes" (only accepted fixes; none accepted by default)
 - Back to review (fixes not applied)
 
 ### States
 
-- **Empty**: Step 1 with the real update for the chosen round
-- **Partial**: Steps 2–3 shown
+- **Empty**: Update phase: preview of the 07 round update, viewable as the facilitator or as each group
+- **Partial**: Phases follow the round rhythm: Update 10 · Assess 25 · Submit 10 · Integrate 15, then Fixes
 - **Proposed**: Sample submissions and the unexpected action
-- **Confirmed**: Ruling made; fixes accepted or skipped
-- **Error**: Next is held at step 4 until a ruling is made
+- **Confirmed**: Ruling made; each fix accepted with the neutral Accept toggle
+- **Error**: Next is held in Assess until a ruling is made ("Ruling needed")
 
 ### Sera proposes
 
@@ -30,7 +30,7 @@ Based on: New screen; from run 2 finding 6
 ### Instructor decides
 
 - Makes the ruling (no AI suggestion at this step)
-- Accepts or skips each fix
+- Accepts each fix; unaccepted fixes are left out
 
 ### Reads
 

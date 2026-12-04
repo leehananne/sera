@@ -18,7 +18,7 @@ Based on: Game builder (GameKit-PRIZM)
 
 - **Empty**: Catalogue open on "Events"; rounds row empty
 - **Partial**: Components added; pressures with no event noted in Stage 6
-- **Proposed**: Each event lands in a proposed round, dashed, with Keep
+- **Proposed**: Each event is placed in a proposed round, dashed, with Keep
 - **Confirmed**: Kept events; fixed historical events locked
 - **Error**: Moving a fixed event is refused with a message; a round with three events warns
 

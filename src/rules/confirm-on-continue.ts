@@ -1,62 +1,53 @@
-// Continue confirms what is on screen (settled 4 December 2026, docs/decisions/0003).
-// Deterministic; not AI. Continue is an instructor action, so it may confirm.
-//   - Proposed → Confirmed for every answer shown on the page being left.
-//   - Unresolved stays Unresolved (a deliberate "decide later").
-//   - Empty stays empty. Removed objectives and events not placed in a round stay as they are.
+// Continue confirms the screen's answers, never generated items
+// (settled 4 December 2026, docs/decisions/0004, replacing 0003). Deterministic; not AI.
+//   - Proposed → Confirmed for each answer (a Field) to the page's own questions.
+//   - Items Sera generates as cards or rows (every Tracked list item: objectives, events,
+//     branches, debrief questions, fixes) are never confirmed here: each needs Accept.
+//   - Unresolved stays Unresolved (a deliberate "decide later"); empty stays empty.
 //   - changedUpstream is cleared on what it confirms.
 
 import { now } from "@/model/field";
 import type { NavPage } from "@/model/nav";
-import type { Game } from "@/model/types";
+import type { Field, Game } from "@/model/types";
 
 type Node = Record<string, unknown>;
 const isObj = (v: unknown): v is Node => typeof v === "object" && v !== null && !Array.isArray(v);
 const isField = (v: Node) => "value" in v && "status" in v && "updatedAt" in v;
 const isTracked = (v: Node) => typeof v.id === "string" && "status" in v && "source" in v;
 
-/** What a page shows. Paths are into the Game. Items failing `include` are skipped. */
-interface ScreenPart {
-  get: (g: Game) => unknown;
-  include?: (item: Node) => boolean;
-}
-
-const placed = (e: Node) => e.roundId !== null && e.roundId !== undefined;
-const kept = (o: Node) => o.kept !== false;
-
-const SCREENS: Record<string, ScreenPart[]> = {
-  "frame?step=need": [{ get: (g) => g.frame.trainingNeed }, { get: (g) => g.frame.startingAreas }],
-  "frame?step=objectives": [{ get: (g) => g.frame.objectives, include: kept }, { get: (g) => g.frame.debriefMinutes }],
-  setup: [{ get: (g) => g.setup }],
-  "scenario/scene": [
-    { get: (g) => g.scenario.kind },
-    { get: (g) => g.scenario.window },
-    { get: (g) => g.scenario.narrative },
-    { get: (g) => g.scenario.facts },
-    { get: (g) => g.scenario.entities },
+/** The answers each page asks for. A part may be a single Field or a section holding Fields. */
+const SCREENS: Record<string, ((g: Game) => unknown)[]> = {
+  "frame?step=need": [(g) => g.frame.trainingNeed, (g) => g.frame.startingAreas],
+  "frame?step=objectives": [(g) => g.frame.debriefMinutes],
+  setup: [(g) => g.setup],
+  "scenario/scene": [(g) => g.scenario.kind, (g) => g.scenario.window, (g) => g.scenario.narrative],
+  "scenario/decisions": [],
+  "scenario/events": [(g) => g.scenario.pressures],
+  roles: [(g) => g.roles.arrangement],
+  // Block minutes and the six details.
+  play: [(g) => g.play.blocks, (g) => g.play.details],
+  consequences: [
+    (g) => g.consequences.whoRules,
+    (g) => g.consequences.method,
+    (g) => g.consequences.uncertainty,
+    (g) => g.consequences.procedure,
   ],
-  "scenario/decisions": [{ get: (g) => g.scenario.decisions }],
-  "scenario/events": [{ get: (g) => g.scenario.pressures }, { get: (g) => g.scenario.events, include: placed }],
-  roles: [{ get: (g) => g.roles }],
-  play: [{ get: (g) => g.play }, { get: (g) => g.scenario.events, include: placed }],
-  consequences: [{ get: (g) => g.consequences }],
   review: [],
 };
 
-/** Visit every Proposed Field or Tracked item a page shows. */
-function eachProposed(game: Game, page: NavPage, visit: (n: Node) => void) {
-  const walk = (node: unknown, include?: (n: Node) => boolean) => {
-    if (Array.isArray(node)) {
-      for (const item of node) if (!include || (isObj(item) && include(item))) walk(item);
-      return;
-    }
+/** Visit every Proposed Field a page asks for. Tracked items are skipped with everything inside them. */
+function eachProposed(game: Game, page: NavPage, visit: (f: Field<unknown>) => void) {
+  const walk = (node: unknown) => {
+    if (Array.isArray(node)) return node.forEach(walk);
     if (!isObj(node)) return;
-    if (isField(node) || isTracked(node)) {
-      if (node.status === "proposed") visit(node);
-      if (isField(node)) return; // a Field's value is the answer itself
+    if (isField(node)) {
+      if (node.status === "proposed") visit(node as unknown as Field<unknown>);
+      return; // a Field's value is the answer itself
     }
-    for (const v of Object.values(node)) walk(v);
+    if (isTracked(node)) return; // generated item: needs Accept
+    Object.values(node).forEach(walk);
   };
-  for (const part of SCREENS[page.path] ?? []) walk(part.get(game), part.include);
+  for (const get of SCREENS[page.path] ?? []) walk(get(game));
 }
 
 /** How many answers Continue would confirm on this page. */
@@ -70,10 +61,10 @@ export function proposedOnScreen(game: Game, page: NavPage): number {
 export function confirmOnContinue(draft: Game, page: NavPage): number {
   let n = 0;
   const at = now();
-  eachProposed(draft, page, (node) => {
-    node.status = "confirmed";
-    node.changedUpstream = undefined;
-    if ("updatedAt" in node) node.updatedAt = at;
+  eachProposed(draft, page, (f) => {
+    f.status = "confirmed";
+    delete f.changedUpstream;
+    f.updatedAt = at;
     n++;
   });
   // Research analytics only; never shown to instructors.

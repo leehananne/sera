@@ -51,7 +51,8 @@ describe("open items", () => {
     expect(paths).toContain("setup.facilitators");
     expect(paths).toContain("scenario.events[evt-shipping]");
     expect(paths).toContain("consequences.uncertainty");
-    expect(paths).not.toContain("setup.participantCount");
+    expect(paths).toContain("setup.participantCount"); // unresolved: confirm before the session
+    expect(paths).toContain("review.trace[tr-coordinate]");
     expect(openItemsByStage(g).frame).toBe(1);
     expect(items.every((i) => i.status === "proposed" || i.status === "unresolved")).toBe(true);
   });
