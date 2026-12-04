@@ -36,8 +36,9 @@ export interface SeraState {
   /** Apply a change. The recipe receives a deep copy and may mutate it. */
   update: (gameId: string, label: string, recipe: (draft: Game) => void) => void;
   undoLast: () => void;
-  /** Mark a stage done, store a version the first time, move to the next stage. */
-  completeStage: (gameId: string, stage: StageId) => void;
+  /** Mark a stage done, store a version the first time, move to the next stage.
+   *  `before` runs in the same change (e.g. Continue's confirmations), so one undo reverts both. */
+  completeStage: (gameId: string, stage: StageId, before?: (draft: Game) => void) => void;
   goToStage: (gameId: string, stage: StageId) => void;
   resetToSeed: (seed: SeedName) => void;
 }
@@ -94,13 +95,14 @@ export const useSera = create<SeraState>()(
         set((s) => ({ games: { ...s.games, [u.gameId]: u.prev }, undo: null, lastSavedAt: now() }));
       },
 
-      completeStage: (gameId, stage) => {
+      completeStage: (gameId, stage, before) => {
         const g = get().games[gameId];
         if (!g) return;
         const versions = get().versions[gameId] ?? [];
         const firstTime = !versions.some((v) => v.stage === stage);
         const next = nextStage(stage);
         get().update(gameId, `Complete ${stage}`, (d) => {
+          before?.(d);
           if (firstTime) d.version += 1;
           if (next) {
             d.progress.current = next;

@@ -50,6 +50,16 @@ describe("store", () => {
     expect(st.games[id].progress.visited).toEqual(["frame", "setup"]);
   });
 
+  it("Continue's confirmations and the stage move undo together", async () => {
+    const { confirmOnContinue } = await import("@/rules/confirm-on-continue");
+    const { NAV_PAGES } = await import("@/model/nav");
+    const setupPage = NAV_PAGES.find((p) => p.path === "setup")!;
+    useSera.getState().completeStage(GULF_1990_ID, "setup", (d) => void confirmOnContinue(d, setupPage));
+    expect(useSera.getState().games[GULF_1990_ID].setup.facilitators.status).toBe("confirmed");
+    useSera.getState().undoLast();
+    expect(useSera.getState().games[GULF_1990_ID].setup.facilitators.status).toBe("proposed");
+  });
+
   it("duplicates a game under a new id", () => {
     const copy = useSera.getState().duplicateGame(GULF_1990_ID)!;
     expect(copy).not.toBe(GULF_1990_ID);

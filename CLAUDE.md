@@ -29,7 +29,7 @@ Before building a screen, read its notes and PNG in docs/screens/ (entry, exit, 
 - Only an instructor action confirms. AI output always lands as Proposed with a reason.
 - All AI goes through the SeraAI interface (src/ai/). Default VITE_AI_MODE=canned. Never call a model from a component.
 - Deterministic checks (topic check, matrix conflicts, time budget, ripple) live in src/rules/ with unit tests. They are not AI.
-- Continue is blocked only by errors (empty training need, rounds over session time). Proposed and Unresolved items carry forward as open items.
+- Continue confirms the Proposed answers on the page being left (src/rules/confirm-on-continue.ts), with the count shown in the footer first. Unresolved, removed and unplaced items stay open. Continue is blocked only by errors (empty training need, rounds over session time). A new screen must add its fields to SCREENS in that file.
 - Seeds: src/seed/gulf-1990.ts (Trial 1 run 2) and src/seed/empty.ts. Every screen must work with both.
 
 ## Workflow

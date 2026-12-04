@@ -3,6 +3,7 @@
 // ("Errors, failures, blocked states" per llms/alert.md).
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Text } from "@/components/ui/text";
 import type { Blocker } from "@/rules/blockers";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
@@ -11,10 +12,19 @@ interface FooterNavProps {
   backLabel?: string;
   onContinue?: () => void;
   continueLabel?: string;
+  /** Proposed answers on this page that Continue will confirm. Shown so confirming is never silent. */
+  confirmCount?: number;
   blockers: Blocker[];
 }
 
-export function FooterNav({ onBack, backLabel = "Back", onContinue, continueLabel, blockers }: FooterNavProps) {
+export function FooterNav({
+  onBack,
+  backLabel = "Back",
+  onContinue,
+  continueLabel,
+  confirmCount = 0,
+  blockers,
+}: FooterNavProps) {
   const blocked = blockers.length > 0;
   return (
     <footer className="flex items-center gap-4 border-t border-border bg-surface px-6 py-3">
@@ -32,12 +42,17 @@ export function FooterNav({ onBack, backLabel = "Back", onContinue, continueLabe
           {blockers.map((b) => b.message).join(" ")}
         </Alert>
       )}
+      {!blocked && onContinue && confirmCount > 0 && (
+        <Text as="span" id="continue-confirms" size="sm" variant="muted">
+          {`Continue confirms ${confirmCount} proposed ${confirmCount === 1 ? "answer" : "answers"} on this screen.`}
+        </Text>
+      )}
       {onContinue && continueLabel && (
         <Button
           size="lg"
           onClick={onContinue}
           disabled={blocked}
-          aria-describedby={blocked ? "continue-blocked" : undefined}
+          aria-describedby={blocked ? "continue-blocked" : confirmCount > 0 ? "continue-confirms" : undefined}
         >
           {continueLabel}
           <ArrowRight className="h-4 w-4" />

@@ -135,8 +135,9 @@ Pack items follow the Trial 1 numbering: 01 Facilitator guide · 02 Briefing dec
 
 ## 4. Status, navigation and ripple
 
-- **Statuses**: Not yet set → Proposed (AI, default or example taken unedited) → Confirmed (instructor action). Unresolved is a deliberate "decide later" and lands on the before-session list. Needs a choice is a validation state, not stored.
-- **Continue** is allowed with Proposed or Unresolved items; they become open items in the header count and in Review. Continue is blocked only by errors: empty training need, rounds over the session time.
+- **Statuses**: Not yet set → Proposed (AI, default or example taken unedited) → Confirmed (instructor action: "Looks right", an edit, Accept all, or Continue). Unresolved is a deliberate "decide later" and lands on the before-session list. Needs a choice is a validation state, not stored.
+- **Continue confirms what is on screen** (settled 4 December 2026, `docs/decisions/0003-continue-confirms.md`). Continue is an instructor action: every Proposed answer on the page being left becomes Confirmed (source and reason kept; changed-upstream cleared). The footer states the count before the click ("Continue confirms 3 proposed answers on this screen."); one undo reverts it; each use is logged for research. Not confirmed by Continue: Unresolved items, removed objectives, events not placed in a round. These, plus matrix conflicts and warnings, are the open items in the header count and in Review. Proposed answers on stages not yet continued through also count as open.
+- Continue is blocked only by errors: empty training need, rounds over the session time.
 - **Stepper** jumps to any visited stage. Upcoming stages are not links. A stage with a changed-upstream field shows "!".
 - **Autosave** on every change; a version is stored when a stage is first completed; undo covers the last change.
 - **Ripple**: after each change, `ripple(prev, next)` returns affected downstream fields. Confirmed fields among them go back to Proposed with `changedUpstream` set. The affected stage shows a banner and a `ReviewTable` (accept, edit or reject each field). Fields the instructor never touched are recalculated silently.

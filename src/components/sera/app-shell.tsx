@@ -1,6 +1,7 @@
 // AppShell: Header, Stepper, main canvas, Rail, FooterNav (spec §2). One shell for every stage.
 import { NAV_PAGES, pageIndexFor } from "@/model/nav";
 import { blockers } from "@/rules/blockers";
+import { confirmOnContinue, proposedOnScreen } from "@/rules/confirm-on-continue";
 import { openItems, stagesNeedingReview } from "@/rules/open-items";
 import { useGame, useSera } from "@/store/store";
 import { useUi } from "@/store/ui";
@@ -17,6 +18,7 @@ export function AppShell() {
   const location = useLocation();
   const navigate = useNavigate();
   const completeStage = useSera((s) => s.completeStage);
+  const update = useSera((s) => s.update);
   const goToStage = useSera((s) => s.goToStage);
   const { setRail, setRailTab } = useUi();
 
@@ -42,9 +44,13 @@ export function AppShell() {
   const blocked = blockers(game, page.stageId);
 
   const go = (p: (typeof NAV_PAGES)[number]) => navigate(`/g/${game.id}/${p.path}`);
+  // Continue confirms what is on screen (docs/decisions/0003-continue-confirms.md).
+  const toConfirm = proposedOnScreen(game, page);
   const onContinue = next
     ? () => {
-        if (next.stageId !== page.stageId) completeStage(game.id, page.stageId);
+        const confirm = (d: typeof game) => void confirmOnContinue(d, page);
+        if (next.stageId !== page.stageId) completeStage(game.id, page.stageId, confirm);
+        else if (toConfirm > 0) update(game.id, "Continue", confirm);
         go(next);
       }
     : undefined;
@@ -63,6 +69,7 @@ export function AppShell() {
         onBack={prev ? () => go(prev) : undefined}
         onContinue={onContinue}
         continueLabel={next?.continueLabel}
+        confirmCount={toConfirm}
         blockers={blocked}
       />
     </div>
