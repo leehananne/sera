@@ -73,7 +73,7 @@ interface Frame {
   trainingNeed: Field<string>;
   startingAreas: Field<string[]>;
   objectives: (Tracked & { title: string; text: string; evidence: string; kept: boolean })[];
-  debriefMinutes: Field<number>;            // derived: 20 per kept objective
+  debriefMinutes: Field<number>;            // default 20 per kept objective (source 'derived'); instructor can set any value (source 'user')
 }
 // Stage 3
 interface Setup {
@@ -144,7 +144,7 @@ Pack items follow the Trial 1 numbering: 01 Facilitator guide · 02 Briefing dec
 
 | Change | Affects | Behaviour |
 |---|---|---|
-| Objective removed or added | decisions' links, matrix decision row, debrief minutes, pack 06 and 08 | links flagged; minutes recalculated |
+| Objective removed or added | decisions' links, matrix decision row, debrief minutes, pack 06 and 08 | links flagged; debrief minutes recalculated unless set by hand |
 | Participant count | facilitator suggestion, group sizes | recalculated unless set by hand |
 | Session time | rounds total | over-time error at Stage 6 |
 | Entity renamed or removed | narrative mentions, role cards, events | rename everywhere by id; removal flags references |
@@ -204,7 +204,7 @@ Also provide `seed/empty.ts` so every screen can be checked in its empty state.
 - Order of Stage 3: kept after objectives, with the need shown read-only. The original setup screen was drawn as the entry point.
 - B and D placed on the decisions question in Stage 4; Stage 1 already uses both patterns.
 - Event placement editable in both the builder and the matrix (same field). Builder proposes, matrix finalises.
-- Matrix issue list to agree before build; fixed blocks (brief, breaks, debrief) not editable in v1.
+- Matrix issue list to agree before build; brief and breaks not editable in v1. **Debrief time is editable (settled 4 December 2026):** the default is 20 min per kept objective, the instructor can set any value, and a value set by hand is never recalculated. Exact default to adjust with users. Seed: 90 min, set by hand ("Debrief · close").
 - Map is a schematic. A real basemap for historical settings, and the APP-6 dashed-outline meaning, are still open.
 - Group sizes split evenly by default; instructor-set sizes later.
 - Export formats and who receives a share.
