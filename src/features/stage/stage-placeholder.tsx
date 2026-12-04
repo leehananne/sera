@@ -4,15 +4,18 @@ import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
 import { Construction } from "lucide-react";
 
-export function StagePlaceholder({ stage, title, buildStep }: { stage: string; title: string; buildStep: number }) {
+// No stage label above the heading (v0.2): the stepper carries it. Each screen opens with its question.
+export function StagePlaceholder({ title, lead, buildStep }: { title: string; lead?: string; buildStep: number }) {
   return (
     <div className="mx-auto max-w-3xl px-8 py-10">
-      <Text size="sm" variant="muted">
-        {stage}
-      </Text>
-      <Heading as="h2" size="2xl" className="mt-1">
+      <Heading as="h1" size="2xl">
         {title}
       </Heading>
+      {lead && (
+        <Text variant="muted" className="mt-2">
+          {lead}
+        </Text>
+      )}
       <EmptyState
         className="mt-10 rounded-lg border border-dashed border-border"
         icon={<Construction className="h-5 w-5" />}

@@ -33,7 +33,7 @@ Based on: Redraw of SyncMatrixV3-PRIZM (option B)
 - Moves events by drag, or select then "Round" menu
 - Resizes rounds (−/+ 5 min)
 - Edits title, pressure, who receives it
-- Keeps or removes; confirms details; Accept all
+- Keeps or removes; accepts or edits each detail
 
 ### Reads
 

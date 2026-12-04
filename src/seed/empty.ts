@@ -1,13 +1,20 @@
 import { empty, now } from "@/model/field";
-import type { Game } from "@/model/types";
+import type { Game, GameMode, GameSource } from "@/model/types";
 
 /** A blank game: every screen must render a sensible empty state from this. */
-export function createEmptyGame(id: string, name = ""): Game {
+export function createEmptyGame(
+  id: string,
+  name = "",
+  mode: GameMode = "guided",
+  source: GameSource = { kind: "blank" },
+): Game {
   return {
     id,
     version: 0,
     updatedAt: now(),
     name: name ? { ...empty(name), status: "confirmed", source: "user" } : empty(""),
+    mode,
+    source,
     progress: { current: "frame", visited: ["frame"] },
     frame: {
       trainingNeed: empty(""),
@@ -45,9 +52,9 @@ export function createEmptyGame(id: string, name = ""): Game {
       details: {
         formats: empty([]),
         submission: empty([]),
-        order: empty(""),
-        end: empty(""),
-        explain: empty("fields"),
+        order: empty([]),
+        end: empty([]),
+        explain: empty([]),
         rhythm: empty([]),
       },
     },
@@ -59,7 +66,7 @@ export function createEmptyGame(id: string, name = ""): Game {
       branches: [],
       procedure: empty([]),
     },
-    review: { beforeSession: [] },
+    review: { beforeSession: [], trace: [] },
     pack: [],
     log: [],
   };

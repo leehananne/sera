@@ -1,4 +1,4 @@
-// Sera data model. Source of truth: docs/sera-build-spec.md §3.
+// Sera data model. Source of truth: docs/sera-build-spec.md §3 (v0.2).
 // Every answer is a Field<T>; list items carry the same status fields via Tracked.
 
 export type Status = "empty" | "proposed" | "confirmed" | "unresolved";
@@ -36,6 +36,9 @@ export interface Game {
   version: number;
   updatedAt: string;
   name: Field<string>;
+  /** Way of working, set on Start; switchable from the header. */
+  mode: GameMode;
+  source: GameSource;
   progress: { current: StageId; visited: StageId[] };
   frame: Frame;
   setup: Setup;
@@ -50,6 +53,12 @@ export interface Game {
   log: LogEvent[];
 }
 
+export type GameMode = "guided" | "direct";
+export type GameSource =
+  | { kind: "blank" }
+  | { kind: "document"; fileName: string }
+  | { kind: "duplicate"; gameId: string };
+
 export interface LogEvent {
   at: string;
   kind: string;
@@ -63,7 +72,7 @@ export interface Frame {
   trainingNeed: Field<string>;
   startingAreas: Field<string[]>;
   objectives: Objective[];
-  /** Derived: 20 per kept objective. */
+  /** Default 20 per kept objective (source 'derived'); instructor can set any value (source 'user'). */
   debriefMinutes: Field<number>;
 }
 
@@ -143,7 +152,7 @@ export type Relationship = Tracked & {
 export interface Roles {
   arrangement: Field<Arrangement>;
   groups: Group[];
-  /** Card id → group id or bin. */
+  /** Card id → group id or bin ('facilitators' | 'source' | 'unsorted'). */
   placements: Record<string, string>;
   links: RoleLink[];
   relationships: Relationship[];
@@ -157,15 +166,20 @@ export interface Block {
   label: string;
   minutes: Field<number>;
 }
+export interface RhythmPhase {
+  phase: string;
+  minutes: number;
+}
 export interface Play {
   blocks: Block[];
+  /** Every category can hold several values; shown as one tag per value. */
   details: {
     formats: Field<string[]>;
     submission: Field<string[]>;
-    order: Field<string>;
-    end: Field<string>;
-    explain: Field<"fields" | "rationale-cards">;
-    rhythm: Field<number[]>;
+    order: Field<string[]>;
+    end: Field<string[]>;
+    explain: Field<string[]>;
+    rhythm: Field<RhythmPhase[]>;
   };
 }
 
@@ -187,12 +201,19 @@ export interface Consequences {
 }
 
 // Stage 8
+/** A debrief question per objective. Empty linkedEventIds = "Not linked to an event". */
+export type TraceRow = Tracked & { objectiveId: string; question: string; linkedEventIds: string[] };
+export type RehearsalPhase = "update" | "assess" | "submit" | "integrate" | "fixes";
 export interface Review {
   beforeSession: { id: string; text: string; done: boolean; stage?: StageId }[];
+  trace: TraceRow[];
   rehearsal?: {
     roundId: string;
-    ruling?: string;
-    fixes: { id: string; text: string; items: string[]; decision?: "accepted" | "skipped" }[];
+    phase: RehearsalPhase;
+    ruling?: "proposal" | "accept" | "room";
+    findings: { id: string; text: string; phase: string; severity: "warning" | "error"; fixRoute?: string }[];
+    /** None accepted by default. */
+    fixes: { id: string; text: string; detail: string; items: string[]; accepted: boolean }[];
   };
 }
 

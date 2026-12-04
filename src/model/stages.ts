@@ -12,12 +12,12 @@ export interface StepperStage {
 export const STEPPER_STAGES: StepperStage[] = [
   { number: 1, stageId: "frame", label: "Training need", path: "frame?step=need" },
   { number: 2, stageId: "frame", label: "Objectives", path: "frame?step=objectives" },
-  { number: 3, stageId: "setup", label: "Participants and session", path: "setup" },
+  { number: 3, stageId: "setup", label: "Participants", path: "setup" },
   { number: 4, stageId: "scenario", label: "Scenario", path: "scenario/scene" },
   { number: 5, stageId: "roles", label: "Roles", path: "roles" },
   { number: 6, stageId: "play", label: "How play works", path: "play" },
   { number: 7, stageId: "consequences", label: "Consequences", path: "consequences" },
-  { number: 8, stageId: "review", label: "Review and handover", path: "review" },
+  { number: 8, stageId: "review", label: "Review & handover", path: "review" },
 ];
 
 export const STAGE_ORDER: StageId[] = [

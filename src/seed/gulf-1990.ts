@@ -23,6 +23,8 @@ export function createGulf1990(): Game {
     version: 1,
     updatedAt: now(),
     name: confirmed("Coalition Response Decision Game"),
+    mode: "guided",
+    source: { kind: "blank" },
     progress: {
       current: "play",
       visited: ["frame", "setup", "scenario", "roles", "play"],
@@ -68,7 +70,7 @@ export function createGulf1990(): Game {
     setup: {
       profile: confirmed("Mid-career officers from operations, intelligence and logistics"),
       services: confirmed(["Air", "Land", "Sea", "Digital"]),
-      participantCount: confirmed(16),
+      participantCount: unresolved(16, "Still provisional; confirm before the session."),
       sessionMinutes: confirmed(390),
       facilitators: proposed(2, "ai", "16 participants in person: one facilitator per two groups is usual."),
       delivery: confirmed("in-person"),
@@ -306,8 +308,9 @@ export function createGulf1990(): Game {
         { id: "blk-synth", kind: "synthesis", label: "Synthesis", minutes: confirmed(15) },
         { id: "blk-debrief", kind: "debrief", label: "Debrief · close", minutes: confirmed(90) },
       ],
+      // Matches the Details table on the Stage 6 board.
       details: {
-        formats: confirmed(["Shared update", "Group-only items", "The scene map"]),
+        formats: confirmed(["Shared update", "Group-only items", "Scene map"]),
         submission: confirmed([
           "Recommendation and outcome",
           "Coordination needed",
@@ -316,10 +319,19 @@ export function createGulf1990(): Game {
           "Stakeholder reactions",
           "Reconsideration trigger",
         ]),
-        order: confirmed("Groups draft in parallel; the chair reconciles and submits"),
-        end: confirmed("After Round 3; no win condition"),
-        explain: proposed("fields", "ai", "Written in the six fields; rationale cards not used in this game."),
-        rhythm: proposed([10, 25, 10, 15], "ai", "Update, assess, submit, integrate. Not asked yet."),
+        order: confirmed(["Groups draft in parallel", "Chair reconciles and submits"]),
+        end: { ...confirmed(["After Round 3", "No win condition"]), source: "ai" },
+        explain: proposed(["Written in the submission fields"], "ai", "Rationale cards not used in this game."),
+        rhythm: proposed(
+          [
+            { phase: "update", minutes: 10 },
+            { phase: "assess", minutes: 25 },
+            { phase: "submit", minutes: 10 },
+            { phase: "integrate", minutes: 15 },
+          ],
+          "default",
+          "Usual rhythm for a 60-minute round. Not asked yet.",
+        ),
       },
     },
 
@@ -346,10 +358,18 @@ export function createGulf1990(): Game {
     },
 
     review: {
+      // Matches the Stage 8 board.
       beforeSession: [
-        { id: "bs-uncertainty", text: "Decide whether dice settle close calls.", done: false, stage: "consequences" },
-        { id: "bs-relationship", text: "Set the relationship between Military Options and Information and Logistics.", done: false, stage: "roles" },
-        { id: "bs-room", text: "Book a breakout room for each group.", done: false },
+        { id: "bs-count", text: "Confirm the participant count", done: false, stage: "setup" },
+        { id: "bs-chair", text: "Name the chair of Coalition Coordination", done: false, stage: "roles" },
+        { id: "bs-briefs", text: "Print role briefs per group", done: true },
+        { id: "bs-room", text: "Room with three tables and a shared board", done: false, stage: "roles" },
+      ],
+      // Debrief questions are Sera's: Proposed until accepted. The first is deliberately unlinked.
+      trace: [
+        { id: "tr-coordinate", status: "proposed", source: "ai", objectiveId: "obj-coordinate", question: "What did each group need from the others, and when did the need arrive?", linkedEventIds: [] },
+        { id: "tr-adapt", status: "proposed", source: "ai", objectiveId: "obj-adapt", question: "When the border report reached the chair, what changed, and what would have?", linkedEventIds: ["evt-border"] },
+        { id: "tr-wider", status: "proposed", source: "ai", objectiveId: "obj-wider", question: "Which reactions shaped the final recommendation, and how did the recommendation compare with Resolution 661?", linkedEventIds: ["evt-evacuation", "evt-661"] },
       ],
     },
 

@@ -8,7 +8,8 @@ const buttonVariants = cva(
     variants: {
       variant: {
         solid: "bg-accent text-accent-fg hover:bg-accent-hover",
-        outline: "border border-border bg-bg text-fg hover:bg-bg-muted",
+        // Sera SD-05: border-button-line (about 3:1) replaces PRIZM's border-border. One place only.
+        outline: "border border-button-line bg-bg text-fg hover:bg-bg-muted",
         ghost: "text-fg hover:bg-bg-muted",
         subtle: "bg-bg-muted text-fg hover:bg-bg-subtle",
         danger: "bg-danger text-danger-fg hover:opacity-90",

@@ -1,4 +1,4 @@
-// /games: new game, resume, duplicate (spec §1).
+// /games: new game, resume, duplicate (spec v0.2 §1). New game goes to Start (/new).
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -6,9 +6,9 @@ import { Field, FieldControl, FieldLabel } from "@/components/ui/field";
 import { Heading } from "@/components/ui/heading";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
-import { StatusChip } from "@/components/sera/status-chip";
 import { STAGE_LABELS } from "@/model/labels";
-import { NAV_PAGES } from "@/model/nav";
+import { DIRECT_FRAME, NAV_PAGES } from "@/model/nav";
+import type { Game } from "@/model/types";
 import { openItems } from "@/rules/open-items";
 import { useSera } from "@/store/store";
 import { FolderOpen } from "lucide-react";
@@ -20,30 +20,28 @@ const date = (iso: string) =>
 
 export function GamesList() {
   const games = useSera((s) => s.games);
-  const createGame = useSera((s) => s.createGame);
   const duplicateGame = useSera((s) => s.duplicateGame);
   const navigate = useNavigate();
   const [name, setName] = useState("");
 
   const list = Object.values(games).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  const resumePath = (stage: string) => NAV_PAGES.find((p) => p.stageId === stage)?.path ?? "frame?step=need";
+  const resumePath = (g: Game) =>
+    g.progress.current === "frame" && g.mode === "direct"
+      ? DIRECT_FRAME.path
+      : (NAV_PAGES.find((p) => p.stageId === g.progress.current)?.path ?? "frame?step=need");
 
   const onCreate = (e: FormEvent) => {
     e.preventDefault();
-    const id = createGame(name.trim());
-    setName("");
-    navigate(`/g/${id}/frame?step=need`);
+    navigate("/new", { state: { name: name.trim() } });
   };
 
   return (
     <div className="min-h-screen bg-bg">
-      <header className="flex h-14 items-center border-b border-border bg-surface px-6">
-        <Heading as="h1" size="md">
-          Sera
-        </Heading>
+      <header className="flex h-16 items-center border-b border-border bg-surface px-8">
+        <span className="text-lg font-semibold text-fg">Sera</span>
       </header>
       <main className="mx-auto max-w-4xl px-8 py-10">
-        <Heading as="h2" size="2xl">
+        <Heading as="h1" size="2xl">
           Games
         </Heading>
         <Text variant="muted" className="mt-1">
@@ -56,7 +54,7 @@ export function GamesList() {
             <FieldControl render={<Input />} value={name} onChange={(e) => setName(e.currentTarget.value)} placeholder="For example: Gulf crisis 1990" />
           </Field>
           <Button type="submit" size="lg">
-            Create game
+            New game
           </Button>
         </form>
 
@@ -65,7 +63,7 @@ export function GamesList() {
             className="mt-10 rounded-lg border border-dashed border-border"
             icon={<FolderOpen className="h-5 w-5" />}
             title="No games yet"
-            description="Create a game to start with the training need."
+            description="Start a new game to begin with the training need."
           />
         ) : (
           <ul className="mt-10 flex flex-col gap-4">
@@ -80,22 +78,14 @@ export function GamesList() {
                         {STAGE_LABELS[g.progress.current]} · Updated {date(g.updatedAt)}
                       </CardDescription>
                     </CardHeader>
-                    <CardContent className="flex items-center gap-2">
-                      {open > 0 ? (
-                        <>
-                          <StatusChip status="proposed" />
-                          <Text as="span" size="sm" variant="muted">
-                            {open} open {open === 1 ? "item" : "items"}
-                          </Text>
-                        </>
-                      ) : (
-                        <Text as="span" size="sm" variant="muted">
-                          No open items
-                        </Text>
-                      )}
+                    {/* Read-only summary: plain muted text, no status badge (v0.2 §2). */}
+                    <CardContent>
+                      <Text as="span" size="sm" variant="muted">
+                        {open > 0 ? `${open} open ${open === 1 ? "item" : "items"}` : "No open items"}
+                      </Text>
                     </CardContent>
                     <CardFooter className="gap-2">
-                      <Button onClick={() => navigate(`/g/${g.id}/${resumePath(g.progress.current)}`)}>Resume</Button>
+                      <Button onClick={() => navigate(`/g/${g.id}/${resumePath(g)}`)}>Resume</Button>
                       <Button
                         variant="outline"
                         onClick={() => {

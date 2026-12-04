@@ -2,7 +2,7 @@
 
 ## Decisions
 
-Based on: Frame B (write first) + Frame D (type-ahead), merged
+Based on: "One round at a time" alternative, chosen in review; previous B + D version kept below as an alternative
 
 ### Entry
 
@@ -11,39 +11,45 @@ Based on: Frame B (write first) + Frame D (type-ahead), merged
 
 ### Exit
 
-- "Continue to events and pressures"
+- "Continue to events and pressures" (allowed with rounds open; they count as open items)
 - Back to the scene
+- Previous round · Next round move between rounds on the same screen
 
 ### States
 
-- **Empty**: Three round slots with placeholders
-- **Partial**: Fewer than three; "Worth adding?" names objectives with no decision
-- **Proposed**: Suggestions picked from the type-ahead or examples
-- **Confirmed**: Decision written as a choice and linked to an objective
-- **Error**: "Needs a choice": text reads as a topic, not a decision
+- **Empty**: Round has no decision; checks show empty rings; rail says "Not yet set"
+- **Partial**: Text typed but no objective picked; checks tick live as the wording changes
+- **Done**: Text and an objective set; rail shows a tick and the objective; Objectives covered ticks it off
 
 ### Sera proposes
 
-- Type-ahead decisions from a few words
-- Examples by objective on request
-- Topic check (rule-based)
+- "What the groups know" per round, from the scene and earlier rounds
+- Two examples per round, only on request
 
 ### Instructor decides
 
-- Writes each decision in own words or takes a suggestion
-- Links each to an objective
+- Writes each decision in own words, or uses an example
+- Picks the objective it tests
 
 ### Reads
 
 - frame.objectives
-- scenario.entities (to word suggestions)
+- scenario.entities, scenario.facts (what the groups know)
 
 ### Writes
 
 - scenario.decisions[] {round, text, objectiveId, status}
 
+### Checks (rule-based, never blocking)
+
+- Starts with a choice ("Decide…")
+- Has options a group could argue either way
+- Rests on information that may be wrong or incomplete
+- Tests an objective
+Shown as plain ticks and rings (system-reported state, not clickable). A round counts as done once it has text and an objective; the wording checks are guidance.
+
 ### Open questions and assumptions
 
-- B and D were drawn for the decisions question, so they sit here as that question's input; Stage 1 already uses both patterns. Confirm this reading of "B and D as input methods".
+- Wording checks are simple patterns in this draft; a model-backed check could catch topics that start with "Decide".
 - One decision per round assumed for three linked rounds; condition-triggered play would need a different layout.
 

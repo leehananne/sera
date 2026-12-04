@@ -2,7 +2,7 @@
 
 ## Product
 Sera: guided wargame-design tool for military instructors. v1 = design tool, blank game to handover pack.
-Read docs/sera-build-spec.md before any change. It is the source of truth for screens, data model, AI calls and rules.
+Read docs/sera-build-spec.md (v0.2) before any change; docs/sera-changes-2026-12-04.md lists what changed from v0.1. It is the source of truth for screens, data model, AI calls and rules.
 Before building a screen, read its notes and PNG in docs/screens/ (entry, exit, states, reads, writes, open questions). Deck text: docs/deck/deck-text.md.
 
 ## PRIZM
@@ -23,17 +23,23 @@ Before building a screen, read its notes and PNG in docs/screens/ (entry, exit, 
 - British English in UI text; code identifiers stay American.
 - Plain-language labels. No topic codes (no "O1", "R2").
 - No pronouns anywhere in the UI: labels, buttons, prompts, help text. Help bar = "Show examples · Recommend one · Rephrase".
-- Buttons name the action ("Continue to roles", "Accept all").
+- Buttons name the action ("Continue to roles", "Fix ↗").
+- No "Accept all", no "Next: …" text, no ellipses in headings or column headers, no stage label above the h1.
 
 ## Product conventions
 - Every answer is a Field<T> with status: empty | proposed | confirmed | unresolved, plus source and reason.
 - Only an instructor action confirms. AI output always lands as Proposed with a reason.
 - All AI goes through the SeraAI interface (src/ai/). Default VITE_AI_MODE=canned. Never call a model from a component.
 - Deterministic checks (topic check, matrix conflicts, time budget, ripple) live in src/rules/ with unit tests. They are not AI.
-- Continue is blocked only by errors (empty training need, rounds over session time). Proposed and Unresolved items carry forward as open items.
+- Continue confirms the Proposed answers (Fields) on the page being left, never generated items (src/rules/confirm-on-continue.ts, docs/decisions/0004), with the count shown in the footer first. Continue is blocked only by errors (empty training need, rounds over session time). A new screen must add its Fields to SCREENS in that file.
+- Accept is a neutral toggle ("✓ Accepted" when selected). Nothing generated is accepted by default.
+- Any action that fixes a problem is labelled "Fix ↗" (amber to check, red to unblock).
+- Proposed item cards: orange fill + dashed orange outline. Undone tasks and their footer chips: same style. Errors: red.
+- Outline buttons use var(--sera-button-line) (fg-subtle 70% + border-strong), not --color-border.
+- game.mode is guided | direct; the header shows a Guided · Direct switch.
 - Seeds: src/seed/gulf-1990.ts (Trial 1 run 2) and src/seed/empty.ts. Every screen must work with both.
 
 ## Workflow
-- Build order: model + store → AppShell → Stage 6 matrix → Stages 1–3 → Stage 4 → 5 → 7 → 8 → ripple review table.
+- Build order: model + store → AppShell → Start screen → Stage 6 matrix → Stages 1–3 → Stage 4 → 5 → 7 → 8 → ripple review table.
 - One branch per stage or shared component; small PRs.
 - If a decision changes, update docs/sera-build-spec.md in the same PR.

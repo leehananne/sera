@@ -6,7 +6,7 @@ Based on: Frame E (FrameV2-PRIZM); B and D patterns on the need field
 
 ### Entry
 
-- First screen of a new game, after "New game" on the games list
+- "Guided" on the Start screen
 - Stepper: Training need or Objectives, any time
 
 ### Exit
@@ -18,9 +18,9 @@ Based on: Frame E (FrameV2-PRIZM); B and D patterns on the need field
 ### States
 
 - **Empty**: Need field blank; help bar and starting areas shown; record shows "Not yet set"
-- **Partial**: Text typed; "Sounds like" offers up to two matching needs
+- **Partial**: Text typed; "Closest matches" offers up to two matching needs
 - **Proposed**: Objectives and evidence proposed from the need; orange left edge
-- **Confirmed**: Need confirmed on continue; each objective confirmed with "Looks right"
+- **Confirmed**: Need confirmed on continue; each objective confirmed with Accept
 - **Error**: Confirm with an empty need: inline message, focus returns to the field
 
 ### Sera proposes

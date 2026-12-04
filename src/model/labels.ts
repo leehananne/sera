@@ -52,6 +52,7 @@ const LIST_LABELS: Record<string, string> = {
   conditions: "Condition",
   branches: "Consequence",
   blocks: "Block",
+  trace: "Debrief question",
 };
 
 /** e.g. "scenario.events[evt-shipping]" → "Event: Shipping cover suspended in the northern Gulf". */
@@ -69,13 +70,15 @@ export function describeOpenItem(game: Game, item: OpenItem): string {
     const entries = owner?.[list] as Record<string, unknown>[] | undefined;
     const entry = entries?.find((e) => e.id === id);
     const group = (gid: unknown) => game.roles.groups.find((g) => g.id === gid)?.name ?? String(gid);
+    const objective = (oid: unknown) => game.frame.objectives.find((o) => o.id === oid)?.title;
     const name = (entry?.title ??
       entry?.name ??
       entry?.label ??
       entry?.text ??
       entry?.ifChoice ??
       (list === "links" && entry ? `${group(entry.from)} to ${group(entry.to)}` : undefined) ??
-      (list === "relationships" && entry ? `${group(entry.a)} and ${group(entry.b)}` : undefined)) as
+      (list === "relationships" && entry ? `${group(entry.a)} and ${group(entry.b)}` : undefined) ??
+      (list === "trace" && entry ? objective(entry.objectiveId) : undefined)) as
       | string
       | undefined;
     const kind = LIST_LABELS[list] ?? "Item";

@@ -6,19 +6,21 @@ import { minutesOver } from "./time-budget";
 
 export interface Blocker {
   stage: StageId;
-  /** Plain-language reason shown beside the disabled Continue button. No pronouns. */
+  /** Short plain-language reason, shown as a red footer chip beside the disabled Continue. No pronouns. */
   message: string;
+  /** Anchor id where the problem is fixed. */
+  target?: string;
 }
 
 export function blockers(game: Game, stage: StageId): Blocker[] {
   const out: Blocker[] = [];
   if (stage === "frame" && !game.frame.trainingNeed.value.trim()) {
-    out.push({ stage, message: "Add a training need to continue." });
+    out.push({ stage, message: "Training need missing", target: "training-need" });
   }
   if (stage === "play") {
     const over = minutesOver(game);
     if (over > 0) {
-      out.push({ stage, message: `Rounds run ${over} min over the session time. Shorten a block to continue.` });
+      out.push({ stage, message: `Over session time by ${over} min`, target: "issues" });
     }
   }
   return out;

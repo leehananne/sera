@@ -9,6 +9,7 @@
 @import "./tokens/enterprise-light.css";
 /* Sera-only, logged in docs/design-system-deviations.md */
 @import "./sera-categories.css";
+@import "./sera-states.css";
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -42,6 +43,11 @@
   --shadow-sm: var(--prizm-shadow-sm);
   --shadow-md: var(--prizm-shadow-md);
   --shadow-lg: var(--prizm-shadow-lg);
+
+  /* Sera-only state colours (SD-05, SD-06). border-button-line, bg-proposed, bg-danger-tint. */
+  --color-button-line: var(--sera-button-line);
+  --color-proposed: var(--sera-proposed-bg);
+  --color-danger-tint: var(--sera-danger-bg);
 
   /* Sera-only category colours (SD-01). bg-pressure-*, border-pressure-*-edge. */
   --color-pressure-stakeholder: var(--sera-pressure-stakeholder-bg);

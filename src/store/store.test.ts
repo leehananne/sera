@@ -50,10 +50,47 @@ describe("store", () => {
     expect(st.games[id].progress.visited).toEqual(["frame", "setup"]);
   });
 
-  it("duplicates a game under a new id", () => {
-    const copy = useSera.getState().duplicateGame(GULF_1990_ID)!;
-    expect(copy).not.toBe(GULF_1990_ID);
-    expect(useSera.getState().games[copy].name.value).toMatch(/\(copy\)$/);
+  it("Continue's confirmations and the stage move undo together", async () => {
+    const { confirmOnContinue } = await import("@/rules/confirm-on-continue");
+    const { NAV_PAGES } = await import("@/model/nav");
+    const setupPage = NAV_PAGES.find((p) => p.path === "setup")!;
+    useSera.getState().completeStage(GULF_1990_ID, "setup", (d) => void confirmOnContinue(d, setupPage));
+    expect(useSera.getState().games[GULF_1990_ID].setup.facilitators.status).toBe("confirmed");
+    useSera.getState().undoLast();
+    expect(useSera.getState().games[GULF_1990_ID].setup.facilitators.status).toBe("proposed");
+  });
+
+  it("duplicates a game under a new id, answers back to Proposed", () => {
+    const id = useSera.getState().duplicateGame(GULF_1990_ID)!;
+    expect(id).not.toBe(GULF_1990_ID);
+    const copy = useSera.getState().games[id];
+    const src = useSera.getState().games[GULF_1990_ID];
+    expect(copy.name.value).toMatch(/\(copy\)$/);
+    expect(copy.name.status).toBe("confirmed");
+    expect(copy.mode).toBe("direct");
+    expect(copy.source).toEqual({ kind: "duplicate", gameId: GULF_1990_ID });
+    expect(copy.progress).toEqual({ current: "frame", visited: ["frame"] });
+    expect(copy.frame.trainingNeed.status).toBe("proposed");
+    expect(copy.frame.trainingNeed.reason).toMatch(/^Carried over from /);
+    expect(copy.frame.objectives.every((o) => o.status === "proposed")).toBe(true);
+    expect(copy.play.blocks.every((b) => b.minutes.status === "proposed")).toBe(true);
+    expect(copy.setup.participantCount.status).toBe("unresolved"); // unresolved stays
+    expect(copy.log).toEqual([]);
+    expect(src.frame.trainingNeed.status).toBe("confirmed"); // source untouched
+  });
+
+  it("switches the way of working, undoably", () => {
+    useSera.getState().setMode(GULF_1990_ID, "direct");
+    expect(useSera.getState().games[GULF_1990_ID].mode).toBe("direct");
+    useSera.getState().undoLast();
+    expect(useSera.getState().games[GULF_1990_ID].mode).toBe("guided");
+  });
+
+  it("creates a game with a route", () => {
+    const id = useSera.getState().createGame("Test", "direct", { kind: "document", fileName: "tna.docx" });
+    const g = useSera.getState().games[id];
+    expect(g.mode).toBe("direct");
+    expect(g.source).toEqual({ kind: "document", fileName: "tna.docx" });
   });
 
   it("empty seed starts with no games", () => {

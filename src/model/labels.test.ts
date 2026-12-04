@@ -13,6 +13,7 @@ describe("open item labels", () => {
     expect(labels).toContain("Facilitators");
     expect(labels).toContain("Link: Military Options to Coalition Coordination");
     expect(labels).toContain("Relationship: Military Options and Information and Logistics");
+    expect(labels).toContain("Debrief question: Coordinate");
     for (const l of labels) expect(l).not.toMatch(/\w\.\w|\[|\]/);
   });
 

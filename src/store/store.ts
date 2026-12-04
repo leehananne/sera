@@ -3,10 +3,12 @@
 
 import { now } from "@/model/field";
 import { nextStage } from "@/model/stages";
-import type { Game, StageId } from "@/model/types";
+import { carryOver } from "@/model/carry-over";
+import type { Game, GameMode, GameSource, StageId } from "@/model/types";
 import { createEmptyGame } from "@/seed/empty";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { migrateState } from "./migrate";
 import { type SeedName, initialGames } from "./seed-choice";
 
 export const STORAGE_KEY = "sera:v1";
@@ -31,13 +33,16 @@ export interface SeraState {
   undo: UndoEntry | null;
   lastSavedAt: string | null;
 
-  createGame: (name: string) => string;
-  duplicateGame: (id: string) => string | undefined;
+  createGame: (name: string, mode?: GameMode, source?: GameSource) => string;
+  /** Copy a game with its answers set back to Proposed (src/model/carry-over.ts). */
+  duplicateGame: (id: string, name?: string) => string | undefined;
+  setMode: (gameId: string, mode: GameMode) => void;
   /** Apply a change. The recipe receives a deep copy and may mutate it. */
   update: (gameId: string, label: string, recipe: (draft: Game) => void) => void;
   undoLast: () => void;
-  /** Mark a stage done, store a version the first time, move to the next stage. */
-  completeStage: (gameId: string, stage: StageId) => void;
+  /** Mark a stage done, store a version the first time, move to the next stage.
+   *  `before` runs in the same change (e.g. Continue's confirmations), so one undo reverts both. */
+  completeStage: (gameId: string, stage: StageId, before?: (draft: Game) => void) => void;
   goToStage: (gameId: string, stage: StageId) => void;
   resetToSeed: (seed: SeedName) => void;
 }
@@ -55,22 +60,18 @@ export const useSera = create<SeraState>()(
       undo: null,
       lastSavedAt: null,
 
-      createGame: (name) => {
+      createGame: (name, mode = "guided", source = { kind: "blank" }) => {
         const id = newId();
-        set((s) => ({ games: { ...s.games, [id]: createEmptyGame(id, name) }, lastSavedAt: now() }));
+        set((s) => ({ games: { ...s.games, [id]: createEmptyGame(id, name, mode, source) }, lastSavedAt: now() }));
         return id;
       },
 
-      duplicateGame: (id) => {
+      duplicateGame: (id, name) => {
         const src = get().games[id];
         if (!src) return undefined;
         const copyId = newId();
-        const copy = structuredClone(src);
-        copy.id = copyId;
-        copy.version = 0;
-        copy.updatedAt = now();
-        copy.name = { ...copy.name, value: `${copy.name.value} (copy)`, updatedAt: now() };
-        copy.log = [];
+        const copy = carryOver(src, copyId);
+        if (name) copy.name.value = name;
         set((s) => ({ games: { ...s.games, [copyId]: copy }, lastSavedAt: now() }));
         return copyId;
       },
@@ -94,13 +95,14 @@ export const useSera = create<SeraState>()(
         set((s) => ({ games: { ...s.games, [u.gameId]: u.prev }, undo: null, lastSavedAt: now() }));
       },
 
-      completeStage: (gameId, stage) => {
+      completeStage: (gameId, stage, before) => {
         const g = get().games[gameId];
         if (!g) return;
         const versions = get().versions[gameId] ?? [];
         const firstTime = !versions.some((v) => v.stage === stage);
         const next = nextStage(stage);
         get().update(gameId, `Complete ${stage}`, (d) => {
+          before?.(d);
           if (firstTime) d.version += 1;
           if (next) {
             d.progress.current = next;
@@ -118,6 +120,13 @@ export const useSera = create<SeraState>()(
         }
       },
 
+      setMode: (gameId, mode) => {
+        if (get().games[gameId]?.mode === mode) return;
+        get().update(gameId, "Way of working", (d) => {
+          d.mode = mode;
+        });
+      },
+
       goToStage: (gameId, stage) => {
         const g = get().games[gameId];
         if (!g || g.progress.current === stage) return;
@@ -132,7 +141,8 @@ export const useSera = create<SeraState>()(
     }),
     {
       name: STORAGE_KEY,
-      version: 1,
+      version: 2,
+      migrate: migrateState,
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => ({ games: s.games, versions: s.versions, lastSavedAt: s.lastSavedAt }),
     },
