@@ -33,10 +33,27 @@ export const NAV_PAGES: NavPage[] = [
   { stageId: "review", path: "review", stepper: 8, continueLabel: "Continue to review", noRail: true },
 ];
 
+/** Stages 1–2 in Direct mode: need and objectives on one editable page (spec v0.2 §1). */
+export const DIRECT_FRAME: NavPage = {
+  stageId: "frame",
+  path: "frame?mode=direct",
+  stepper: 1,
+  continueLabel: "Continue to training need and objectives",
+};
+
+/** Resolve the page on screen. Direct mode is its own page; Back from it has nowhere to go. */
+export function resolvePage(subPath: string, search: string): { page: NavPage; prev?: NavPage; next?: NavPage } {
+  if (subPath === "frame" && new URLSearchParams(search).get("mode") === "direct") {
+    return { page: DIRECT_FRAME, next: NAV_PAGES[2] };
+  }
+  const i = pageIndexFor(subPath, search);
+  return { page: NAV_PAGES[i], prev: NAV_PAGES[i - 1], next: NAV_PAGES[i + 1] };
+}
+
 /** Match a location (pathname after /g/:id/, plus search) to a page. */
 export function pageIndexFor(subPath: string, search: string): number {
   const step = new URLSearchParams(search).get("step");
-  if (subPath === "frame") return step === "objectives" ? 1 : 0;
+  if (subPath === "frame" || subPath === "frame/import") return step === "objectives" ? 1 : 0;
   // Rehearse sits under review.
   const i = NAV_PAGES.findIndex((p) => p.path === subPath);
   if (i >= 0) return i;

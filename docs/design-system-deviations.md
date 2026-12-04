@@ -6,8 +6,10 @@ Sera is built on PRIZM 4.0, Enterprise light. This file lists every place Sera d
 |---|---|---|---|
 | SD-01 | Pressure category colours | In use (Sera-only tokens) | A categorical colour scale |
 | SD-02 | Stepper component built in Sera | In use | Consider a Stepper primitive |
-| SD-03 | `Alert` given `className="w-auto"` in the footer | In use (layout only) | None; noted for completeness |
+| SD-03 | `Alert` given `className="w-auto"` in the footer | Retired (spec v0.2: footer blockers are red TaskChips) | None |
 | SD-04 | APP-6 affiliation colours for the scene map | Not yet decided (Stage 4) | Likely part of the same scale as SD-01 |
+| SD-05 | Outline button line darkened to about 3:1 | In use (one variable, one class) | Raise `--color-border` for outline controls, or add a control-border token |
+| SD-06 | Proposed / undone-task and error tints; `TaskChip` built in Sera | In use | Status tint tokens (`warning-subtle`, `danger-subtle`); a clickable status chip |
 
 ---
 
@@ -49,19 +51,44 @@ A PRIZM categorical scale, e.g. `--prizm-color-category-1` … `-8` with fill, e
 
 ---
 
+### Spec v0.2 change (4 December review)
+Event cards no longer use the fill. Pressure shows as a **4px left edge** (`border-l-4 border-pressure-*-edge`), keyed by a pressure legend on the same screen; the fill stays only in the legend swatch. The edge colours are the dark steps above (4.9–7.3:1 against white), so the edge alone meets WCAG 1.4.11. The pressure name stays in text on every card. No unexplained colour squares.
+
 ## SD-02 · Stepper built in Sera
 
 **File:** `src/components/sera/stepper.tsx`. Eight stages with done, current, upcoming (not a link) and needs-review ("!") states.
 **PRIZM components checked:** Breadcrumb (location trail, no done or review states), Tabs (view switching; PRIZM guidance caps tabs at 7), Navigation Menu (site flyouts), Progress (one bar, no named stages). None fit.
 **Styling:** semantic tokens only. **Ask:** a PRIZM Stepper primitive; ORMR UX 2.0 ships one (`ProgressStepper`) with completed, active, incomplete and pending states, which could be a reference.
 
-## SD-03 · Alert width in the footer
+v0.2 restyle: current = accent ring with number, done = filled `fg` circle with a tick, needs review = amber "!" (to check; red is kept for errors). Short labels from the boards ("Participants", "Review & handover") so the eight stages fit at 1440 px.
 
-**File:** `src/components/sera/footer-nav.tsx`. The blocked-Continue reason uses `Alert variant="danger"`, PRIZM's documented component for blocked states. Alert is full-width by default; `className="w-auto"` lets it sit beside the Continue button. Layout only; no colour or styling override.
+## SD-03 · Alert width in the footer (retired)
+
+Spec v0.2 replaced the blocked-Continue Alert with a red `TaskChip` (SD-06) beside the disabled Continue. No Alert override remains.
 
 ## SD-04 · APP-6 affiliation colours (open)
 
 The Stage 4 scene map shows units in NATO APP-6 frames: friend, hostile, neutral, unknown. These need fills that PRIZM does not have. To be decided when Stage 4 is built, with the open question on what a dashed outline means. Will follow SD-01's construction unless a PRIZM scale exists by then.
+
+## SD-05 · Outline button line
+
+**Files:** `src/styles/sera-states.css` (`--sera-button-line`), `src/styles/globals.css` (`--color-button-line`), `src/components/ui/button.tsx` (outline variant: `border-button-line` instead of `border-border`). The only edit to a copied PRIZM component.
+**Why:** PRIZM's outline variant draws its 1px line in `--color-border` (slate-200), **1.18:1** against the Enterprise light page background. Back, Accept, Edit and other secondary buttons are identified by that line alone, which fails WCAG 2.1 · 1.4.11 non-text contrast (3:1). Spec v0.2 §2 sets the line to `color-mix(in srgb, var(--color-fg-subtle) 70%, var(--color-border-strong))`: **3.07:1** on `bg`, 3.20:1 on `surface` (computed from the baseline values).
+**Ask:** a token change in PRIZM (raise the outline-control border, or add a `--color-border-control`), then delete SD-05.
+
+## SD-06 · Proposed, undone-task and error tints; TaskChip
+
+**Files:** `src/styles/sera-states.css`, `src/components/sera/task-chip.tsx`.
+**Why:** spec v0.2 gives one look to everything not yet done: Sera's proposed cards (objectives, events, rules), undone task areas (unsorted cards, unplaced events) and the footer chips that link to them. Errors share the shape in red. PRIZM has the status hues (`warning`, `danger`) but no tint tokens: its own Badge and Alert use raw oklch tints (see PRIZM issues below).
+
+| Use | Classes | Fill | Edge and text | Edge vs fill | Text vs fill |
+|---|---|---|---|---|---|
+| Proposed by Sera, undone task, task chip | `bg-proposed border-dashed border-warning text-warning` | amber-500 at 10% with surface (`#fff6ea`) | `--color-warning` (amber-700) | 4.7:1 | 4.7:1 |
+| Error chip, blocked row | `bg-danger-tint border-danger text-danger` | red-500 at 10% with surface (`#ffedeb`) | `--color-danger` (red-700) | 5.7:1 | 5.7:1 |
+
+Amber-600 was tried for the dashed edge to match the board's lighter orange; it gives 2.98:1 against the tint, just under 1.4.11, so the semantic `warning` token is used instead.
+**TaskChip, components checked:** Badge (a `span`, not interactive), Button (no dashed or tinted variant), Alert (block message, not a link). A chip with a destination is a button that scrolls to and focuses its anchor (hash routing owns `location.hash`, so no `href="#…"`); a chip without one is plain status text with no border, because a bordered pill is always clickable (v0.2 §2).
+**Ask:** `warning-subtle` / `danger-subtle` tint tokens (which would also fix Badge and Alert), and a clickable status chip.
 
 ---
 

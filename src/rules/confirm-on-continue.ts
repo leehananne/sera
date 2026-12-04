@@ -19,6 +19,7 @@ const isTracked = (v: Node) => typeof v.id === "string" && "status" in v && "sou
 const SCREENS: Record<string, ((g: Game) => unknown)[]> = {
   "frame?step=need": [(g) => g.frame.trainingNeed, (g) => g.frame.startingAreas],
   "frame?step=objectives": [(g) => g.frame.debriefMinutes],
+  "frame?mode=direct": [(g) => g.frame.trainingNeed, (g) => g.frame.startingAreas, (g) => g.frame.debriefMinutes],
   setup: [(g) => g.setup],
   "scenario/scene": [(g) => g.scenario.kind, (g) => g.scenario.window, (g) => g.scenario.narrative],
   "scenario/decisions": [],

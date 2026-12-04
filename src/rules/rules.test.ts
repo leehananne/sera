@@ -30,7 +30,7 @@ describe("blockers", () => {
     const g = createGulf1990();
     expect(blockers(g, "play")).toHaveLength(0);
     g.setup.sessionMinutes.value = 360;
-    expect(blockers(g, "play")[0].message).toMatch(/30 min over/);
+    expect(blockers(g, "play")[0]).toMatchObject({ message: "Over session time by 30 min", target: "issues" });
   });
   it("proposed and unresolved items never block", () => {
     const g = createGulf1990();

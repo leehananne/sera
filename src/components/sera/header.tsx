@@ -1,18 +1,27 @@
-// Header: game name, save state, open items count, Game pack button. Composed from PRIZM parts.
+// Header (spec v0.2 §2, Build boards): Sera · game name · save state, Undo, Guided · Direct,
+// Open items, Game pack. Composed from PRIZM parts. The page heading below is the h1.
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Heading } from "@/components/ui/heading";
+import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
-import type { Game } from "@/model/types";
+import type { Game, GameMode } from "@/model/types";
 import { useSera } from "@/store/store";
 import { useUi } from "@/store/ui";
-import { ArrowLeft, Package, Undo2 } from "lucide-react";
+import { Undo2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import { ModeSwitch } from "./mode-switch";
 
 const time = (iso: string | null) =>
   iso ? new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : null;
 
-export function Header({ game, openCount }: { game: Game; openCount: number }) {
+interface HeaderProps {
+  game: Game;
+  openCount: number;
+  view: GameMode;
+  directAvailable: boolean;
+  onModeChange: (mode: GameMode) => void;
+}
+
+export function Header({ game, openCount, view, directAvailable, onModeChange }: HeaderProps) {
   const undo = useSera((s) => (s.undo?.gameId === game.id ? s.undo : null));
   const undoLast = useSera((s) => s.undoLast);
   const lastSavedAt = useSera((s) => s.lastSavedAt);
@@ -21,21 +30,15 @@ export function Header({ game, openCount }: { game: Game; openCount: number }) {
   const saved = time(lastSavedAt);
 
   return (
-    <header className="flex h-14 items-center gap-4 border-b border-border bg-surface px-6">
+    <header className="flex h-16 items-center gap-4 border-b border-border bg-surface px-8">
       <Link
         to="/games"
-        aria-label="All games"
-        className={buttonVariants({ variant: "ghost", size: "icon" })}
+        className="rounded-sm text-lg font-semibold text-fg focus-visible:outline-2 focus-visible:outline-accent"
       >
-        <ArrowLeft className="h-4 w-4" />
+        Sera<span className="sr-only">: all games</span>
       </Link>
-      <div className="min-w-0 flex-1">
-        <Heading as="h1" size="md" className="truncate">
-          {game.name.value || "Untitled game"}
-        </Heading>
-      </div>
-      <Text as="span" size="sm" variant="muted" aria-live="polite">
-        {saved ? `Saved ${saved}` : "Saved"}
+      <Text as="span" size="sm" variant="muted" className="min-w-0 flex-1 truncate" aria-live="polite">
+        {game.name.value || "New game"} · Draft · {saved ? `Saved ${saved}` : "Saved"}
       </Text>
       {undo && (
         <Button variant="ghost" size="sm" onClick={undoLast} aria-label={`Undo: ${undo.label}`}>
@@ -43,13 +46,13 @@ export function Header({ game, openCount }: { game: Game; openCount: number }) {
           Undo
         </Button>
       )}
+      <ModeSwitch value={view} directAvailable={directAvailable} onChange={onModeChange} />
       {/* Flow board: Open items links to Review. */}
-      <Button variant="ghost" onClick={() => navigate(`/g/${game.id}/review`)}>
+      <Button variant="outline" onClick={() => navigate(`/g/${game.id}/review`)}>
         Open items
         <Badge variant={openCount ? "warning" : "subtle"}>{openCount}</Badge>
       </Button>
       <Button variant="outline" onClick={() => openRail("pack")}>
-        <Package className="h-4 w-4" />
         Game pack
       </Button>
     </header>

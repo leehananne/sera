@@ -35,7 +35,7 @@ export interface SeraState {
 
   createGame: (name: string, mode?: GameMode, source?: GameSource) => string;
   /** Copy a game with its answers set back to Proposed (src/model/carry-over.ts). */
-  duplicateGame: (id: string) => string | undefined;
+  duplicateGame: (id: string, name?: string) => string | undefined;
   setMode: (gameId: string, mode: GameMode) => void;
   /** Apply a change. The recipe receives a deep copy and may mutate it. */
   update: (gameId: string, label: string, recipe: (draft: Game) => void) => void;
@@ -66,11 +66,12 @@ export const useSera = create<SeraState>()(
         return id;
       },
 
-      duplicateGame: (id) => {
+      duplicateGame: (id, name) => {
         const src = get().games[id];
         if (!src) return undefined;
         const copyId = newId();
         const copy = carryOver(src, copyId);
+        if (name) copy.name.value = name;
         set((s) => ({ games: { ...s.games, [copyId]: copy }, lastSavedAt: now() }));
         return copyId;
       },

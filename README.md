@@ -20,7 +20,7 @@ pnpm install
 pnpm dev
 ```
 
-Open the printed local URL. The app uses hash routes, e.g. `/#/games`, `/#/g/gulf-1990/play`.
+Open the printed local URL. The app uses hash routes, e.g. `/#/games`, `/#/new` (Start), `/#/g/gulf-1990/play`. Saved games from an earlier build are migrated on load (`src/store/migrate.ts`).
 
 ## Seeds
 
