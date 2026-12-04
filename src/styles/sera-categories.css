@@ -1,0 +1,29 @@
+/* ============================================================
+   Sera-only category tokens. NOT part of PRIZM 4.0.
+   ------------------------------------------------------------
+   PRIZM has no categorical colours (only status hues, which carry
+   meaning). These are built only from PRIZM baseline steps, using
+   the category construction from C3 ORMR UX 2.0 `Label hue`:
+   a tint fill, a border in a dark step of the same hue, and one
+   shared ink (text-fg).
+   Logged for the design team and maintainers:
+   docs/design-system-deviations.md · SD-01. Enterprise light only.
+   Do not use for status. Always pair with the pressure name in text.
+   ============================================================ */
+
+:root {
+  --sera-pressure-stakeholder-bg: color-mix(in oklch, var(--prizm-red-500) 40%, oklch(100% 0 0));
+  --sera-pressure-stakeholder-edge: var(--prizm-red-700);
+
+  --sera-pressure-uncertain-bg: color-mix(in oklch, var(--prizm-amber-500) 45%, oklch(100% 0 0));
+  --sera-pressure-uncertain-edge: var(--prizm-amber-700);
+
+  --sera-pressure-resources-bg: color-mix(in oklch, var(--prizm-green-500) 35%, oklch(100% 0 0));
+  --sera-pressure-resources-edge: var(--prizm-green-700);
+
+  --sera-pressure-priorities-bg: var(--prizm-cyan-200);
+  --sera-pressure-priorities-edge: var(--prizm-cyan-800);
+
+  --sera-pressure-time-bg: var(--prizm-blue-200);
+  --sera-pressure-time-edge: var(--prizm-blue-700);
+}

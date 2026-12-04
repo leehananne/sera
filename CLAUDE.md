@@ -12,6 +12,7 @@ Before building a screen, read its notes and PNG in docs/screens/ (entry, exit, 
 - Reuse before building: search PRIZM by function (llms.txt, lib/components-api.ts) first. If a component fits, use it as-is (props and variants only). If nothing fits, stop and say which components were checked and why they don't fit. Then build it in src/components/sera/.
 - Planned PRIZM components (Number Input, Toggle Group, Date Picker, Tree, Accordion, Scroll Area) don't exist yet. Don't present them as PRIZM.
 - Semantic tokens only (bg-surface, text-fg-muted, border-border, bg-accent). No raw Tailwind colours, no hex in components. Missing token = raise it, don't invent it.
+- Any departure from PRIZM (new token, Sera-built component, override) gets an entry in docs/design-system-deviations.md in the same PR. Pressure colours: bg-pressure-* / border-pressure-*-edge (SD-01), always with the pressure name in text.
 - Errors and blocked states: PRIZM Alert variant="danger" (block) or FieldError (under a field); Badge/Button variant="danger" for chips and destructive actions. Never a raw red.
 - Accent is for actions and focus only. Status uses status hues with a label: Confirmed = success, Proposed = warning, Error / Needs a choice = danger, Sourced = info, Not yet set / Unresolved = outline.
 - Type: Inter and JetBrains Mono only, Tailwind default scale. Spacing on the 4px grid. Controls 36px; primary page actions 44px.
