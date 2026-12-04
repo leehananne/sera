@@ -1,0 +1,63 @@
+import { beforeEach, describe, expect, it } from "vitest";
+
+// Minimal in-memory localStorage for the persist middleware.
+const mem = new Map<string, string>();
+globalThis.localStorage = {
+  getItem: (k) => mem.get(k) ?? null,
+  setItem: (k, v) => void mem.set(k, v),
+  removeItem: (k) => void mem.delete(k),
+  clear: () => mem.clear(),
+  key: (i) => [...mem.keys()][i] ?? null,
+  get length() {
+    return mem.size;
+  },
+} as Storage;
+
+const { useSera, STORAGE_KEY } = await import("./store");
+const { GULF_1990_ID } = await import("@/seed/gulf-1990");
+
+beforeEach(() => useSera.getState().resetToSeed("gulf"));
+
+describe("store", () => {
+  it("starts with the gulf seed", () => {
+    expect(Object.keys(useSera.getState().games)).toEqual([GULF_1990_ID]);
+  });
+
+  it("autosaves every change to localStorage", () => {
+    useSera.getState().update(GULF_1990_ID, "Rename", (d) => {
+      d.name.value = "Renamed";
+    });
+    expect(mem.get(STORAGE_KEY)).toContain("Renamed");
+  });
+
+  it("undo restores the last change only", () => {
+    const s = useSera.getState();
+    s.update(GULF_1990_ID, "A", (d) => void (d.setup.participantCount.value = 18));
+    s.update(GULF_1990_ID, "B", (d) => void (d.setup.participantCount.value = 20));
+    useSera.getState().undoLast();
+    expect(useSera.getState().games[GULF_1990_ID].setup.participantCount.value).toBe(18);
+    expect(useSera.getState().undo).toBeNull();
+  });
+
+  it("stores a version only the first time a stage completes", () => {
+    const id = useSera.getState().createGame("New");
+    useSera.getState().completeStage(id, "frame");
+    useSera.getState().completeStage(id, "frame");
+    const st = useSera.getState();
+    expect(st.versions[id]).toHaveLength(1);
+    expect(st.games[id].version).toBe(1);
+    expect(st.games[id].progress.current).toBe("setup");
+    expect(st.games[id].progress.visited).toEqual(["frame", "setup"]);
+  });
+
+  it("duplicates a game under a new id", () => {
+    const copy = useSera.getState().duplicateGame(GULF_1990_ID)!;
+    expect(copy).not.toBe(GULF_1990_ID);
+    expect(useSera.getState().games[copy].name.value).toMatch(/\(copy\)$/);
+  });
+
+  it("empty seed starts with no games", () => {
+    useSera.getState().resetToSeed("empty");
+    expect(useSera.getState().games).toEqual({});
+  });
+});

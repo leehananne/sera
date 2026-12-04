@@ -1,0 +1,42 @@
+{
+  "name": "sera",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sera: guided wargame-design tool for military instructors",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "audit:airgap": "tsx scripts/audit-airgap.ts",
+    "verify": "pnpm typecheck && pnpm test && pnpm build && pnpm audit:airgap"
+  },
+  "dependencies": {
+    "@base-ui-components/react": "1.0.0-rc.0",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "0.460.0",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "react-router-dom": "^7.0.0",
+    "tailwind-merge": "2.6.1",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.0",
+    "@types/node": "^22.9.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "tailwindcss": "4.3.0",
+    "tsx": "^4.19.2",
+    "typescript": "5.9.3",
+    "vite": "^7.0.0",
+    "vitest": "^3.2.0"
+  },
+  "engines": { "node": ">=20.0.0" },
+  "packageManager": "pnpm@9.12.3"
+}
