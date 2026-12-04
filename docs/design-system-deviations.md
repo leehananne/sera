@@ -9,7 +9,8 @@ Sera is built on PRIZM 4.0, Enterprise light. This file lists every place Sera d
 | SD-03 | `Alert` given `className="w-auto"` in the footer | Retired (spec v0.2: footer blockers are red TaskChips) | None |
 | SD-04 | APP-6 affiliation colours for the scene map | Not yet decided (Stage 4) | Likely part of the same scale as SD-01 |
 | SD-05 | Outline button line darkened to about 3:1 | In use (one variable, one class) | Raise `--color-border` for outline controls, or add a control-border token |
-| SD-06 | Proposed / undone-task and error tints; `TaskChip` built in Sera | In use | Status tint tokens (`warning-subtle`, `danger-subtle`); a clickable status chip |
+| SD-06 | Proposed / undone-task, error and selected tints; `TaskChip` built in Sera | In use | Status tint tokens (`warning-subtle`, `danger-subtle`, `accent-subtle`); a clickable status chip |
+| SD-07 | Synchronisation matrix (`MatrixGrid`) built in Sera | In use (Stage 6) | A grid / board primitive with drop targets, or drag-and-drop guidance for Table |
 
 ---
 
@@ -51,6 +52,9 @@ A PRIZM categorical scale, e.g. `--prizm-color-category-1` … `-8` with fill, e
 
 ---
 
+### Fix (4 December): mix in OKLab, not OKLCH
+The fills were first written as `color-mix(in oklch, <hue> N%, oklch(100% 0 0))`. In OKLCH the white's hue (0) is interpolated with the category hue, so the tints drifted toward pink and orange (amber at 45% rendered at hue 32, green at 35% at hue 52). The checks above assumed the hue is kept. All Sera mixes now use `in oklab`, which keeps the hue and matches the computed values and contrast figures. Worth knowing for any PRIZM tint built the same way.
+
 ### Spec v0.2 change (4 December review)
 Event cards no longer use the fill. Pressure shows as a **4px left edge** (`border-l-4 border-pressure-*-edge`), keyed by a pressure legend on the same screen; the fill stays only in the legend swatch. The edge colours are the dark steps above (4.9–7.3:1 against white), so the edge alone meets WCAG 1.4.11. The pressure name stays in text on every card. No unexplained colour squares.
 
@@ -85,10 +89,25 @@ The Stage 4 scene map shows units in NATO APP-6 frames: friend, hostile, neutral
 |---|---|---|---|---|---|
 | Proposed by Sera, undone task, task chip | `bg-proposed border-dashed border-warning text-warning` | amber-500 at 10% with surface (`#fff6ea`) | `--color-warning` (amber-700) | 4.7:1 | 4.7:1 |
 | Error chip, blocked row | `bg-danger-tint border-danger text-danger` | red-500 at 10% with surface (`#ffedeb`) | `--color-danger` (red-700) | 5.7:1 | 5.7:1 |
+| Drop target under a drag (Stage 6) | `bg-selected` with a dashed `outline-accent` | accent at 10% with surface | `--color-accent` outline | as PRIZM focus | text stays `text-fg` |
 
 Amber-600 was tried for the dashed edge to match the board's lighter orange; it gives 2.98:1 against the tint, just under 1.4.11, so the semantic `warning` token is used instead.
 **TaskChip, components checked:** Badge (a `span`, not interactive), Button (no dashed or tinted variant), Alert (block message, not a link). A chip with a destination is a button that scrolls to and focuses its anchor (hash routing owns `location.hash`, so no `href="#…"`); a chip without one is plain status text with no border, because a bordered pill is always clickable (v0.2 §2).
 **Ask:** `warning-subtle` / `danger-subtle` tint tokens (which would also fix Badge and Alert), and a clickable status chip.
+
+**Selected tint (Stage 6).** `--sera-selected-bg` (`bg-selected`) marks the round cell an event will land in while it is dragged over. It is the accent at 10%, always paired with a dashed accent outline, so the target is not carried by the fill alone. The event open in the inspector uses the accent ring only (`ring-2 ring-accent`), no fill, per SD-01 risk 2.
+
+## SD-07 · Synchronisation matrix built in Sera
+
+**Where:** Stage 6 "Lay out the rounds" (Matrix tab). **Files:** `src/features/play/matrix-grid.tsx`, `event-card.tsx`, `side-panels.tsx` (tray drop target).
+**PRIZM components checked:**
+- **Table** (`components/ui/table.tsx`): a styled data table for rows of records. It has no drop targets, no per-column controls (the round header's −/+ minutes) and no column-spanning cells for the breaks and debrief. It is used as-is for the Details table on the same screen.
+- **Card**: used inside the grid for each event; it is the cell content, not the grid.
+- **Tabs**: used as-is for Matrix · List.
+- No PRIZM grid, board, kanban or drag-and-drop primitive exists (llms.txt and `lib/components-api.ts` searched for "grid", "board", "drag", "drop", "kanban", "sortable").
+
+**What Sera does:** a native `<table>` with semantic tokens only, PRIZM `Badge` for status and tags, PRIZM `Button` (`outline`, `icon`) for the round −/+, PRIZM `Select` in the inspector. Drag uses the HTML drag-and-drop API; the **keyboard and screen-reader path is the List view and the inspector's Round select**, which do everything a drag does (WCAG 2.5.7 Dragging Movements). Facilitator cells in non-round blocks use `bg-fg text-bg` (board style), PRIZM semantic tokens.
+**Ask:** a PRIZM grid or board primitive with accessible drop targets, or drag-and-drop guidance for Table. Sera would keep the rules (`src/rules/matrix-issues.ts`) and swap the view.
 
 ---
 

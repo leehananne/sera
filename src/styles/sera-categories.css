@@ -12,13 +12,13 @@
    ============================================================ */
 
 :root {
-  --sera-pressure-stakeholder-bg: color-mix(in oklch, var(--prizm-red-500) 40%, oklch(100% 0 0));
+  --sera-pressure-stakeholder-bg: color-mix(in oklab, var(--prizm-red-500) 40%, oklch(100% 0 0));
   --sera-pressure-stakeholder-edge: var(--prizm-red-700);
 
-  --sera-pressure-uncertain-bg: color-mix(in oklch, var(--prizm-amber-500) 45%, oklch(100% 0 0));
+  --sera-pressure-uncertain-bg: color-mix(in oklab, var(--prizm-amber-500) 45%, oklch(100% 0 0));
   --sera-pressure-uncertain-edge: var(--prizm-amber-700);
 
-  --sera-pressure-resources-bg: color-mix(in oklch, var(--prizm-green-500) 35%, oklch(100% 0 0));
+  --sera-pressure-resources-bg: color-mix(in oklab, var(--prizm-green-500) 35%, oklch(100% 0 0));
   --sera-pressure-resources-edge: var(--prizm-green-700);
 
   --sera-pressure-priorities-bg: var(--prizm-cyan-200);

@@ -48,6 +48,7 @@
   --color-button-line: var(--sera-button-line);
   --color-proposed: var(--sera-proposed-bg);
   --color-danger-tint: var(--sera-danger-bg);
+  --color-selected: var(--sera-selected-bg);
 
   /* Sera-only category colours (SD-01). bg-pressure-*, border-pressure-*-edge. */
   --color-pressure-stakeholder: var(--sera-pressure-stakeholder-bg);

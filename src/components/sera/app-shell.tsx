@@ -3,6 +3,7 @@ import { DIRECT_FRAME, type NavPage, resolvePage } from "@/model/nav";
 import type { GameMode } from "@/model/types";
 import { blockers } from "@/rules/blockers";
 import { confirmOnContinue, proposedOnScreen } from "@/rules/confirm-on-continue";
+import { footerTasks } from "@/rules/footer-tasks";
 import { openItems, stagesNeedingReview } from "@/rules/open-items";
 import { useGame, useSera } from "@/store/store";
 import { useUi } from "@/store/ui";
@@ -85,6 +86,7 @@ export function AppShell() {
         continueLabel={next?.continueLabel}
         confirmCount={toConfirm}
         blockers={blocked}
+        tasks={footerTasks(game, page)}
       />
     </div>
   );

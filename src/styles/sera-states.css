@@ -12,6 +12,9 @@
   /* SD-06 · Proposed by Sera and undone tasks: tint fill + dashed edge in --color-warning.
      Errors: tint fill + solid edge in --color-danger. Only the two fills are new;
      edges and text use PRIZM semantic tokens (warning 4.7:1, danger 5.7:1 on their tints). */
-  --sera-proposed-bg: color-mix(in oklch, var(--prizm-amber-500) 10%, var(--prizm-color-surface));
-  --sera-danger-bg: color-mix(in oklch, var(--prizm-red-500) 10%, var(--prizm-color-surface));
+  --sera-proposed-bg: color-mix(in oklab, var(--prizm-amber-500) 10%, var(--prizm-color-surface));
+  --sera-danger-bg: color-mix(in oklab, var(--prizm-red-500) 10%, var(--prizm-color-surface));
+
+  /* SD-06 · Selected toggle (Accept → "✓ Accepted"): accent tint behind accent text and border. */
+  --sera-selected-bg: color-mix(in oklab, var(--prizm-color-accent) 10%, var(--prizm-color-surface));
 }

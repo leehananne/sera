@@ -1,6 +1,7 @@
 // Routes from spec §1. Hash routing so the static build runs from a file share, air-gapped.
 import { AppShell } from "@/components/sera/app-shell";
 import { GamesList } from "@/features/games/games-list";
+import { PlayScreen } from "@/features/play/play-screen";
 import { StartScreen } from "@/features/start/start-screen";
 import { StagePlaceholder } from "@/features/stage/stage-placeholder";
 import { Navigate, createHashRouter, useSearchParams } from "react-router-dom";
@@ -52,7 +53,7 @@ export const router = createHashRouter([
       { path: "scenario/decisions", element: <StagePlaceholder title="What must the groups choose in each round?" buildStep={4} /> },
       { path: "scenario/events", element: <StagePlaceholder title="Events and pressures" buildStep={4} /> },
       { path: "roles", element: <StagePlaceholder title="Who plays what, and who talks to whom" lead="Pick an arrangement, sort participants and perspectives, then set the links between groups." buildStep={5} /> },
-      { path: "play", element: <StagePlaceholder title="Lay out the rounds" lead="Move each event to the round where it should be." buildStep={2} /> },
+      { path: "play", element: <PlayScreen /> },
       { path: "consequences", element: <StagePlaceholder title="How outcomes are decided" lead="Who rules, what the game keeps track of, and what each choice leads to in the next update." buildStep={6} /> },
       { path: "review", element: <StagePlaceholder title="Check the game pack, then rehearse" lead="Each item shows its sources and any gaps." buildStep={7} /> },
       { path: "review/rehearse/:round", element: <StagePlaceholder title="Rehearse one round" buildStep={7} /> },
