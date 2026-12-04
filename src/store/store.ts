@@ -8,7 +8,7 @@ import type { Game, GameMode, GameSource, StageId } from "@/model/types";
 import { createEmptyGame } from "@/seed/empty";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { migrateState } from "./migrate";
+import { STORE_VERSION, migrateState } from "./migrate";
 import { type SeedName, initialGames } from "./seed-choice";
 
 export const STORAGE_KEY = "sera:v1";
@@ -141,7 +141,7 @@ export const useSera = create<SeraState>()(
     }),
     {
       name: STORAGE_KEY,
-      version: 2,
+      version: STORE_VERSION,
       migrate: migrateState,
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => ({ games: s.games, versions: s.versions, lastSavedAt: s.lastSavedAt }),

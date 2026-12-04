@@ -49,6 +49,7 @@ export function createEmptyGame(
     },
     play: {
       blocks: [],
+      lanes: empty([]),
       details: {
         formats: empty([]),
         submission: empty([]),

@@ -118,7 +118,8 @@ interface Scenario {
   decisions: (Tracked & { roundId: string; text: string; objectiveId?: string })[];
   pressures: Field<Pressure[]>;
   events: (Tracked & { title: string; pressure: Pressure | 'fixed'; roundId: string | null;
-    audience: Audience; provenance: Provenance; locked?: boolean; after?: string; entityId?: string })[];
+    audience: Audience; provenance: Provenance; locked?: boolean; after?: string; entityId?: string;
+    confidence?: 'confirmed' | 'reported' })[];   // reported = unconfirmed; matrix warns when shared with everyone
 }
 type Pressure = 'stakeholder' | 'uncertain-information' | 'limited-resources' | 'competing-priorities' | 'time';
 // Stage 5
@@ -132,6 +133,8 @@ interface Roles {
 // Stage 6
 interface Play {
   blocks: { id: string; kind: 'brief' | 'round' | 'break' | 'synthesis' | 'debrief'; label: string; minutes: Field<number> }[];
+  // matrix lanes: what each group (and the facilitators) does in each block; proposed with the outline, read-only on Stage 6 in v1
+  lanes: Field<{ lane: string /* group id | 'facilitators' */; blockId: string; text: string }[]>;
   // every category can hold several values; shown as one tag per value
   details: { formats: Field<string[]>; submission: Field<string[]>; order: Field<string[]>; end: Field<string[]>;
              explain: Field<string[]>; rhythm: Field<{ phase: string; minutes: number }[]> };

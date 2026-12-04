@@ -120,6 +120,8 @@ export type GameEvent = Tracked & {
   locked?: boolean;
   /** Id of the event this one follows. */
   after?: string;
+  /** 'reported' = unconfirmed information (matrix warning when shared with everyone). Default confirmed. */
+  confidence?: "confirmed" | "reported";
   entityId?: string;
 };
 
@@ -170,8 +172,17 @@ export interface RhythmPhase {
   phase: string;
   minutes: number;
 }
+/** One cell of the matrix lanes: what a group (or the facilitators) does in a block. */
+export interface LaneCell {
+  /** Group id, or 'facilitators'. */
+  lane: string;
+  blockId: string;
+  text: string;
+}
 export interface Play {
   blocks: Block[];
+  /** Matrix lanes, one row per group plus Facilitators. Proposed by Sera with the outline; read-only on Stage 6 in v1. */
+  lanes: Field<LaneCell[]>;
   /** Every category can hold several values; shown as one tag per value. */
   details: {
     formats: Field<string[]>;

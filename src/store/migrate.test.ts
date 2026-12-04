@@ -8,6 +8,7 @@ function v1Game() {
   delete g.mode;
   delete g.source;
   delete g.review.trace;
+  delete g.play.lanes;
   g.play.details.order.value = "Groups draft in parallel";
   g.play.details.end.value = "After Round 3";
   g.play.details.explain.value = "fields";
@@ -31,6 +32,7 @@ describe("migrate v1 → v2", () => {
       { phase: "integrate", minutes: 15 },
     ]);
     expect(g.review.trace).toEqual([]);
+    expect(g.play.lanes).toMatchObject({ value: [], status: "empty" });
     expect(g.review.rehearsal).toBeUndefined();
   });
 
@@ -39,11 +41,13 @@ describe("migrate v1 → v2", () => {
     expect(migrateGame(g)).toEqual(g);
   });
 
-  it("migrates games and stored versions, and only from v1", () => {
+  it("migrates games and stored versions, from v1 or v2", () => {
     const state = { games: { a: v1Game() }, versions: { a: [{ version: 1, stage: "frame", at: "", game: v1Game() }] } };
     const out = migrateState(state, 1) as typeof state;
     expect(out.games.a.mode).toBe("guided");
     expect(out.versions.a[0].game.mode).toBe("guided");
-    expect(migrateState(state, 2)).toBe(state);
+    expect(migrateState(state, 3)).toBe(state);
+    const v2 = { games: { a: { ...createGulf1990(), play: { ...createGulf1990().play, lanes: undefined } } } };
+    expect((migrateState(v2, 2) as typeof v2).games.a.play.lanes).toMatchObject({ value: [] });
   });
 });

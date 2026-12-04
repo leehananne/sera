@@ -3,7 +3,7 @@
 // British English, plain language, no topic codes, no pronouns.
 
 import { confirmed, now, proposed, unresolved } from "@/model/field";
-import type { Field, Game, Provenance } from "@/model/types";
+import type { Field, Game, LaneCell, Provenance } from "@/model/types";
 
 const sourced = (citation: string): Provenance => ({ kind: "sourced", citation });
 const invented: Provenance = { kind: "invented" };
@@ -16,6 +16,9 @@ const derived = <T>(value: T, reason?: string): Field<T> => ({
 });
 
 export const GULF_1990_ID = "gulf-1990";
+
+const lane = (laneId: string, cells: Record<string, string>): LaneCell[] =>
+  Object.entries(cells).map(([block, text]) => ({ lane: laneId, blockId: `blk-${block}`, text }));
 
 export function createGulf1990(): Game {
   return {
@@ -220,6 +223,7 @@ export function createGulf1990(): Game {
           roundId: "blk-r2",
           audience: "grp-info",
           provenance: invented,
+          confidence: "reported",
         },
         {
           // Same round as the trigger on purpose: shows the matrix conflict.
@@ -308,18 +312,33 @@ export function createGulf1990(): Game {
         { id: "blk-synth", kind: "synthesis", label: "Synthesis", minutes: confirmed(15) },
         { id: "blk-debrief", kind: "debrief", label: "Debrief · close", minutes: confirmed(90) },
       ],
+      // Matches the group and facilitator rows on the Stage 6 board.
+      lanes: {
+        ...confirmed(
+          [
+            ...lane("grp-coord", { brief: "Read-in", r1: "Agree first response; chair submits", r2: "Reconcile drafts; chair submits", r3: "Final recommendation", synth: "Prepare summary", debrief: "Discuss" }),
+            ...lane("grp-mil", { brief: "Read-in", r1: "Draft military options", r2: "Revise or keep options, justify", r3: "Options under evacuation demand", debrief: "Discuss" }),
+            ...lane("grp-info", { brief: "Read-in", r1: "Build the information picture", r2: "Assess the border report; flag to chair", r3: "Assess lift for evacuation", debrief: "Discuss" }),
+            ...lane("facilitators", { brief: "Brief all", r1: "Release update; play partners", break1: "Rulings", r2: "Release update; group-only report", lunch: "Rulings", r3: "Release update", synth: "Release Resolution 661", debrief: "Run debrief" }),
+          ],
+        ),
+        source: "ai",
+      },
       // Matches the Details table on the Stage 6 board.
       details: {
-        formats: confirmed(["Shared update", "Group-only items", "Scene map"]),
-        submission: confirmed([
-          "Recommendation and outcome",
-          "Coordination needed",
-          "Assumptions",
-          "Constraint or risk",
-          "Stakeholder reactions",
-          "Reconsideration trigger",
-        ]),
-        order: confirmed(["Groups draft in parallel", "Chair reconciles and submits"]),
+        formats: { ...confirmed(["Shared update", "Group-only items", "Scene map"]), source: "derived" },
+        submission: {
+          ...confirmed([
+            "Recommendation and outcome",
+            "Coordination needed",
+            "Assumptions",
+            "Constraint or risk",
+            "Stakeholder reactions",
+            "Reconsideration trigger",
+          ]),
+          source: "derived",
+        },
+        order: { ...confirmed(["Groups draft in parallel", "Chair reconciles and submits"]), source: "derived" },
         end: { ...confirmed(["After Round 3", "No win condition"]), source: "ai" },
         explain: proposed(["Written in the submission fields"], "ai", "Rationale cards not used in this game."),
         rhythm: proposed(

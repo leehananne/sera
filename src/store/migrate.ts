@@ -1,6 +1,7 @@
 // Upgrades games saved by an earlier build. Pure: unit-tested in store.test.ts.
 // v1 → v2 (spec v0.2): game.mode and game.source; play details hold lists;
 // review.trace; rehearsal reshaped (old rehearsals are dropped: none were ever written).
+// v2 → v3 (Stage 6): play.lanes. Every step is idempotent, so one function covers both.
 
 import type { Game, RhythmPhase } from "@/model/types";
 
@@ -15,11 +16,14 @@ type Loose = Record<string, any>; // eslint-disable-line @typescript-eslint/no-e
 const toList = (v: unknown): string[] =>
   Array.isArray(v) ? (v as string[]) : typeof v === "string" && v ? [v] : [];
 
+export const STORE_VERSION = 3;
+
 export function migrateGame(raw: Loose): Game {
   const g = structuredClone(raw);
   g.mode ??= "guided";
   g.source ??= { kind: "blank" };
 
+  g.play.lanes ??= { value: [], status: "empty", source: "default", updatedAt: new Date().toISOString() };
   const d = g.play?.details;
   if (d) {
     d.order.value = toList(d.order.value);
@@ -41,7 +45,7 @@ export function migrateGame(raw: Loose): Game {
 }
 
 export function migrateState(persisted: unknown, fromVersion: number): unknown {
-  if (fromVersion >= 2 || !persisted || typeof persisted !== "object") return persisted;
+  if (fromVersion >= STORE_VERSION || !persisted || typeof persisted !== "object") return persisted;
   const s = persisted as Loose;
   const games: Loose = {};
   for (const [id, g] of Object.entries(s.games ?? {})) games[id] = migrateGame(g as Loose);
